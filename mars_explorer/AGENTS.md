@@ -1,7 +1,7 @@
 # AGENTS.md — Mars Explorer
 
 > **Project constitution, source of truth and execution handbook**
-> Version: 1.1.0 (course-aligned revision; plan, not a completed product) | Target presentation: Tuesday, 8 December 2026 | Time zone: America/Guayaquil
+> Version: 1.2.0 (course-aligned, model assignments confirmed; plan, not a completed product) | Target presentation: Tuesday, 8 December 2026 | Time zone: America/Guayaquil
 > Course: Programación Asistida de Aplicaciones — Universidad San Francisco de Quito (USFQ), 2026-10.
 > Challenge: NASA Space Apps Challenge 2026, #8, Interplanetary Survival Guide: Martian Map.
 > Intended agents: OpenCode (preferred orchestrator with subagents), Codex (alternative / independent reviewer), and human maintainers.
@@ -442,7 +442,20 @@ Use Week 7 Spec Kit flow when supported by the installed agent: constitution (on
 
 ### 10.1 Profiles and ownership
 
-Create `.opencode/agents/` profiles (verify version/discovery) with clear responsibilities, permissions and outputs. Avoid hardcoded provider/model names until the human confirms actual configured access and cost limits. Use a strong reasoning model for architecture/geospatial review, a capable coding model for implementation, and inexpensive adequate models for docs/QA where available; record actual model identifiers and provider settings in the evaluation, not secrets. Limit concurrent agents (2–3 initially) to manage context and quota.
+Create `.opencode/agents/` profiles (verify version/discovery) with clear responsibilities, permissions and outputs. The human has confirmed availability of the four model families below. Resolve their exact provider/model identifiers from `opencode models`; do not invent IDs, install authentication plugins or change global configuration. Record actual model identifiers and supported variants in the evaluation, not secrets. Limit concurrent agents (2–3 initially) to manage context and quota.
+
+| Agent | Assigned model family | Fallback if quota or failure |
+|---|---|---|
+| mission-control | GPT-6.2 Sol | GPT-6.2 Astra, with human approval |
+| architect | GPT-6.2 Astra | GPT-6.2 Sol |
+| planetary-data | GPT-6.2 Sol | GPT-6.2 Astra |
+| flutter-ui | Gemini 4 Hydrogen (Antigravity) | GPT-6.2 Sol |
+| domain-persistence | GPT-6.2 Sol | GPT-6.2 Astra |
+| qa | Gemini 4 Hydrogen (Antigravity) | GPT-6.2 Sol, with an independent review of its own work |
+| security-reviewer | GPT-6.2 Astra | GPT-6.2 Sol, with an independent human review |
+| release-docs | MiMo-V2.6-Flash Free | Gemini 4 Hydrogen |
+
+Prefer a supported high reasoning variant for Sol/Astra on difficult tasks; do not assume a variant exists. The installer intentionally uses verified model IDs without variants by default; configure variants only after checking the provider. Select Mission Control and Sol explicitly in a new session, since switching a primary agent need not switch the session model. A model outage must be logged; never silently change experimental conditions or claim that a fallback is independent when it reviewed its own work. Do not send restricted course materials or secrets to any provider without authorization. Release-docs consumes approved factual summaries, not raw transcripts or course PDFs.
 
 | Agent ID | Mode | Responsibility | Write scope |
 |---|---|---|---|
