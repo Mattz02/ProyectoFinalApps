@@ -1,0 +1,11 @@
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -46,6 +46,6 @@ jobs:
+       - name: Install Android SDK packages and resolve locked dependencies
+         run: |
+-          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358"
++          "${ANDROID_HOME:?Android SDK directory is not set}/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358"
+           flutter --version
+           git ls-files --error-unmatch pubspec.lock
+           flutter pub get --enforce-lockfile

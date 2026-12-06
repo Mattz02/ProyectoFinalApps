@@ -54,6 +54,9 @@ jobs:
       - name: Verify formatting
         run: dart format --output=none --set-exit-if-changed lib test scripts
 
+      - name: Acquire and validate pinned NASA snapshots
+        run: python3 -B scripts/rover_snapshots.py --fetch
+
       - name: Verify architecture
         run: flutter test --no-pub test/architecture_test.dart
 
@@ -74,6 +77,7 @@ jobs:
           if-no-files-found: error
 
       - name: Upload debug APK
+        if: ${{ vars.MARS_APK_REDISTRIBUTION_APPROVED == 'true' }}
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: android-debug-apk

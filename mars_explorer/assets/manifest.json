@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "coordinateReference": "Marte · latitud planetocéntrica y longitud este (°)",
+  "longitudeConvention": "east [-180,180)",
+  "credit": "NASA/JPL-Caltech · MMGIS",
+  "usageTermsUrl": "https://science.nasa.gov/researchers/science-information-policy_faq/",
+  "datasets": [
+    {
+      "rover": "perseverance",
+      "kind": "traverse",
+      "label": "Recorrido histórico",
+      "path": "assets/data/perseverance/M20_traverse.json",
+      "url": "https://mars.nasa.gov/mmgis-maps/M20/Layers/json/M20_traverse.json",
+      "retrievedAtUtc": "2026-12-06T17:37:47Z",
+      "snapshotLabel": "06 dic 2026 · hasta sol 2022",
+      "bytes": 1723218,
+      "sha256": "6ddd0ece913d75b45d105946082f95ed84e68f4718b68d32a4421dc30877e7e6",
+      "featureCount": 559,
+      "segmentCount": 559,
+      "geometry": {"LineString": 559}
+    },
+    {
+      "rover": "perseverance",
+      "kind": "waypoints",
+      "label": "Puntos de paso",
+      "path": "assets/data/perseverance/M20_waypoints.json",
+      "url": "https://mars.nasa.gov/mmgis-maps/M20/Layers/json/M20_waypoints.json",
+      "retrievedAtUtc": "2026-12-06T17:37:47Z",
+      "snapshotLabel": "06 dic 2026 · sols 13–2022",
+      "bytes": 603126,
+      "sha256": "bd143ee69241229926abd373e6305b8bbb326d6b5a7b4a8d6935262696f93dc4",
+      "featureCount": 708,
+      "geometry": {"Point": 708},
+      "fields": {"id": "RMC", "sol": "sol", "elevationMeters": "elev_geoid", "cumulativeDistanceMeters": "dist_total_m"}
+    },
+    {
+      "rover": "curiosity",
+      "kind": "traverse",
+      "label": "Recorrido histórico",
+      "path": "assets/data/curiosity/MSL_traverse.json",
+      "url": "https://mars.nasa.gov/mmgis-maps/MSL/Layers/json/MSL_traverse.json",
+      "retrievedAtUtc": "2026-12-06T17:38:01Z",
+      "snapshotLabel": "06 dic 2026 · sin sol por tramo",
+      "bytes": 1359926,
+      "sha256": "7d3097fd73a9f3b2e7d2970ddb86f37d0f445cb8f635b411a169b4b1a2f0d94b",
+      "featureCount": 1321,
+      "segmentCount": 1325,
+      "geometry": {"LineString": 1320, "MultiLineString": 1}
+    },
+    {
+      "rover": "curiosity",
+      "kind": "waypoints",
+      "label": "Puntos de paso",
+      "path": "assets/data/curiosity/MSL_waypoints.json",
+      "url": "https://mars.nasa.gov/mmgis-maps/MSL/Layers/json/MSL_waypoints.json",
+      "retrievedAtUtc": "2026-12-06T17:38:02Z",
+      "snapshotLabel": "06 dic 2026 · sols 3–5093",
+      "bytes": 667521,
+      "sha256": "5513dc6baa4a80926d873103db92615deac9269a246ce46c68ddd9124c25fb2e",
+      "featureCount": 1394,
+      "geometry": {"Point": 1394},
+      "fields": {"id": "RMC", "sol": "sol", "elevationMeters": "elev_geoid"}
+    }
+  ]
+}

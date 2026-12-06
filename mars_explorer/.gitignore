@@ -61,3 +61,9 @@ app.*.map.json
 *.key
 *.jks
 *.keystore
+
+# Project skills are shared; personal Claude settings and MCP config are not.
+/CLAUDE.local.md
+/.claude/settings.local.json
+/.claude/settings.json
+/.mcp.json

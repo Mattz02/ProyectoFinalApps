@@ -1,5 +1,7 @@
 # Candidatos de datos para M02 — investigación de solo lectura
 
+**Registro histórico de M01.** El inventario vigente de los cuatro originales confirmados y validados está en [procedencia de M02](data_provenance.md). No se adoptó la alternativa PDS.
+
 6 dic. 2026 · M01-SOURCES. No se guardaron archivos de datos, no se creó manifiesto ni parser y no se asignaron propiedades de producción. Las respuestas de `webfetch` reportadas por Planetary Data expusieron cuerpos, no el código HTTP numérico.
 
 | Fuente | Disponibilidad observada y límites |
