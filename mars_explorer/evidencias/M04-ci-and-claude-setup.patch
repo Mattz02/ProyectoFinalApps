@@ -1,0 +1,35 @@
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -57,2 +57,5 @@ jobs:
+-      - name: Verify architecture
++      - name: Acquire and validate pinned NASA snapshots
++        run: python3 -B scripts/rover_snapshots.py --fetch
++
++      - name: Verify architecture
+         run: flutter test --no-pub test/architecture_test.dart
+@@ -76,4 +79,5 @@ jobs:
+-      - name: Upload debug APK
++      - name: Upload debug APK
++        if: ${{ vars.MARS_APK_REDISTRIBUTION_APPROVED == 'true' }}
+         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+         with:
+           name: android-debug-apk
+diff --git a/mars_explorer/CLAUDE.md b/mars_explorer/CLAUDE.md
+--- a/mars_explorer/CLAUDE.md
++++ b/mars_explorer/CLAUDE.md
+@@ -31,3 +31,12 @@
+-Run a bounded baseline: installed `claude --version`, Flutter/Dart versions, `flutter doctor -v`, `flutter devices`, `flutter pub get --enforce-lockfile`, format check, `flutter analyze --no-pub --fatal-infos`, `flutter test --no-pub --coverage`. Use the verified project SDK and lockfile; only fix baseline blockers with approval. Record results at the actual SHA. Summarize baseline, gaps, task dependencies and exact file ownership; proceed directly with approved M05/M06 unless a material blocker or decision requires human input.
+-
++Before tests or build on a clean checkout, run inside `mars_explorer/`:
++
++```bash
++python3 -B scripts/rover_snapshots.py --fetch
++python3 -B scripts/rover_snapshots.py
++```
++
++The four NASA originals remain outside Git. A mismatch stops acquisition without replacing the current local files. Do not update the pinned hashes without science and redistribution review. See `docs/claude_handoff.md` for macOS, Android and Claude Code MCP setup.
++
++Run a bounded baseline: installed `claude --version`, Flutter/Dart versions, `flutter doctor -v`, `flutter devices`, `flutter pub get --enforce-lockfile`, format check, `flutter analyze --no-pub --fatal-infos`, `flutter test --no-pub --coverage`. Use the verified project SDK and lockfile; only fix baseline blockers with approval. Record results at the actual SHA. Summarize baseline, gaps, task dependencies and exact file ownership; proceed directly with approved M05/M06 unless a material blocker or decision requires human input.
++
+ ## 3. Architecture — non-negotiable course alignment
