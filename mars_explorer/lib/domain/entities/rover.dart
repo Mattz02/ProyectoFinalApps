@@ -1,0 +1,1 @@
+enum RoverId { perseverance, curiosity }

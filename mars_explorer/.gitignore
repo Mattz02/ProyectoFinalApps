@@ -61,3 +61,18 @@ app.*.map.json
 *.key
 *.jks
 *.keystore
+
+# Project skills are shared; personal Claude settings and MCP config are not.
+/CLAUDE.local.md
+/.claude/settings.local.json
+/.claude/settings.json
+/.mcp.json
+
+# MMGIS snapshots are restored from source against assets/manifest.json.
+# Keep local originals and Android smoke screenshots out of shared history
+# until applicable redistribution terms are confirmed.
+/assets/data/curiosity/MSL_traverse.json
+/assets/data/curiosity/MSL_waypoints.json
+/assets/data/perseverance/M20_traverse.json
+/assets/data/perseverance/M20_waypoints.json
+/evidencias/M04-*-android.png
