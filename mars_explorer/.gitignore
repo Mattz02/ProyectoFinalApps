@@ -47,4 +47,17 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
-printf '\n# Local academic references\n/references/\n' >> .gitignore
+# Local academic references (does not untrack existing files)
+/references/
+
+# This Flutter application versions its dependency lockfile.
+!/pubspec.lock
+
+# Do not track local secrets or signing material. The app needs none.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.jks
+*.keystore

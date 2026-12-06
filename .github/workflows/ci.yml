@@ -1,0 +1,81 @@
+# M01 review draft. Install as .github/workflows/ci.yml at the Git root.
+name: Flutter CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flutter-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  flutter:
+    name: Analyze, test and build Android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+        working-directory: mars_explorer
+
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Install verified Flutter SDK
+        run: |
+          archive="$RUNNER_TEMP/flutter-3.47.5.tar.xz"
+          curl --fail --silent --show-error --location --retry 2 --max-time 300 \
+            --output "$archive" \
+            https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_3.47.5-stable.tar.xz
+          echo "2132e990f236f8d22e7c6314b29a191a95b10d7cbcfec9b4e2e303d996652cbb  $archive" | sha256sum --check -
+          tar -xJf "$archive" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      - name: Install Android SDK packages and resolve locked dependencies
+        run: |
+          "${ANDROID_HOME:?Android SDK directory is not set}/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358"
+          flutter --version
+          git ls-files --error-unmatch pubspec.lock
+          flutter pub get --enforce-lockfile
+          git diff --exit-code -- pubspec.lock
+
+      - name: Verify formatting
+        run: dart format --output=none --set-exit-if-changed lib test scripts
+
+      - name: Verify architecture
+        run: flutter test --no-pub test/architecture_test.dart
+
+      - name: Analyze
+        run: flutter analyze --no-pub --fatal-infos
+
+      - name: Test with coverage
+        run: flutter test --no-pub --coverage
+
+      - name: Build Android debug APK
+        run: flutter build apk --debug --no-pub
+
+      - name: Upload coverage
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: coverage-lcov
+          path: mars_explorer/coverage/lcov.info
+          if-no-files-found: error
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: android-debug-apk
+          path: mars_explorer/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error

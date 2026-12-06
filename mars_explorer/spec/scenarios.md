@@ -1,0 +1,27 @@
+# Escenarios BDD
+
+Propuesta M00. Todos los casos están pendientes de ejecución; AC13–19 corresponden a P1 aún no implementada. Los importes y datos esperados de los tests deben provenir de referencias independientes.
+
+| ID | Dado | Cuando | Entonces |
+|---|---|---|---|
+| AC01 | Instantáneas NASA verificadas y APK sin red | Se abre Explorar | Se representan recorridos y puntos reales de Perseverance; se muestran crédito y fecha. |
+| AC02 | Perseverance activo con punto seleccionado y zoom alterado | Se elige Curiosity, incluso con una carga anterior pendiente | Solo aparecen datos de Curiosity, selección vacía y encuadre de su región; ninguna respuesta tardía revierte la selección. |
+| AC03 | Un punto con metadatos verificados, otro con datos opcionales ausentes y un campo verificado igual a cero | Se selecciona por toque o lista | Se muestran fuente, rover, coordenadas y los campos con sus unidades; ausencia se anuncia «No disponible» y cero se mantiene como valor. |
+| AC04 | Mapa tras desplazar, ampliar y redimensionar; punto de referencia conocido | Se transforma geo→pantalla→geo y se compara toque contra arrastre/pellizco | Error numérico ≤`1e-6°` por eje (delta mínimo para longitud, coordenadas sintéticas sin redondeo a píxel); toque apunta al objeto esperado; arrastre/pellizco no añade puntos. |
+| AC05 | Modo Plan explícito | Se colocan al menos dos puntos válidos | Lista y marcadores tienen el mismo orden numerado y el total es la suma de tramos modelados (comparación con valores independientes antes de redondear). |
+| AC06 | Una ruta con tres o más puntos y, si aplica, un presupuesto | Se quita, reordena (incluida la inversión completa) y deshace por separado; se intenta salir con cambios | Lista y geometría reflejan el orden; cada tramo coincide con sus extremos, el total con la suma y la estimación con el nuevo estado, aunque los valores puedan permanecer iguales; deshacer restaura los puntos ordenados y valores previos; salir requiere confirmación de descarte. |
+| AC07 | Nombre vacío/largo, 1 o 201 puntos, coordenadas no finitas/fuera de región, región no soportada o supuestos inválidos si aplican | Se guarda | Error específico sin escritura; 2 y 200 puntos válidos sí pasan validación. |
+| AC08 | Ruta válida y DB en archivo temporal | Se guarda y se consulta la lista; se cierra y reabre la DB y se abre la ruta desde lo guardado | Una transacción escribe cabecera y puntos; la ruta aparece una vez en la lista sin reinicio; después de reabrir conserva ID, campos, UTC y orden. |
+| AC09 | Ruta guardada y reloj de prueba cambiado | Se modifica nombre/orden y se guarda | Mismo ID y creación; actualización cambia; no hay ruta duplicada; orden persistido. |
+| AC10 | Una ruta guardada y un mecanismo de fallo controlado | Se cancela, luego confirma borrado en pruebas separadas; se fuerza fallo a mitad de una escritura | Cancelar conserva ambos registros lógicos; confirmar borra padre e hijos; el fallo no deja cambios parciales. |
+| AC11 | Recurso ausente/corrupto, CRS no verificado o repositorio con fallo de DB | Se abre pantalla o reintenta tras restaurar fuente/DB | Hay error visible y recuperación apropiada; no crash, éxito falso ni puntos NASA fabricados. |
+| AC12 | APK instalado y red deshabilitada | Se exploran las dos regiones y se crea→guarda→reinicia la aplicación→edita→borra | Flujo completo sin cuenta ni internet; la edición tras reinicio conserva los datos. Registrar APK/dispositivo y cierre/reinicio efectivo. |
+| AC13 | Ráster con CRS y puntos de control verificados, o ausencia de un ráster válido | Se superponen recorrido y referencias | Se mide error residual contra tolerancia derivada de la resolución documentada antes del ensayo; sin prueba de alineación se usa retícula etiquetada. |
+| AC14 | Soles verificados con saltos y segmentos sin tiempo | Se filtra o reproduce | Cambian solo observaciones asociadas; huecos y límites visibles; no asignar cronología a líneas sin evidencia. |
+| AC15 | Ruta y supuestos válidos | Se modifica reserva/velocidad y se cruza el límite, incluida igualdad | Salidas modeladas comprobables; igualdad dentro del modelo, exceso negativo, valores inválidos rechazados, sin etiqueta «seguro». |
+| AC16 | Dos rutas guardadas de la misma región y otra de región distinta | Se compara | Mismos supuestos y diferencias verificables en tiempo/distancia; otra región no es elegible. |
+| AC17 | Fotos y metadatos locales verificados | Se filtra por sol/cámara y se abre offline | Archivo, metadatos y crédito coinciden; no inferir ubicación a partir del sol. |
+| AC18 | Valores reales de elevación con huecos | Se abre gráfico y se selecciona un punto | Unidades y valores preservados, huecos sin interpolar y selección ligada al mapa. |
+| AC19 | Ruta guardada con supuestos y procedencia | Se exporta dos veces con entradas y fecha fijadas | Resultado equivalente, puntos ordenados, radio/unidades, región, supuestos, fecha y procedencia; sin datos personales no pedidos ni escritura no confirmada. |
+| AC20 | Checkout limpio del candidato con SDK fijado | Se ejecutan los comandos documentados y el workflow por PR | Dependencias reproducibles, verificación de capas, formato, análisis, tests/cobertura y APK exitosos; evidencia atribuible al commit. |
+| AC21 | Pantallas P0 en viewports y escalas de NFR04 | Se navega, modifica la ruta y opera con teclado/lista y etiquetas semánticas | Sin excepciones, overflow ni acciones inaccesibles; el estado se reconoce sin depender solo del color. |
