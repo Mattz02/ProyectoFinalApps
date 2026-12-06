@@ -28,6 +28,15 @@ Reported checkpoint as of 2026-12-06 (NOT a substitute for verification): M00/M0
 
 Prefer a clean branch `feat/m05-m06-expeditions` from the actual merged M02–M04 main. If that PR is not yet merged, work only from its exact approved, shared head on a separate stacked branch; do not edit or push the first contributor's branch. Later coordinate rebasing/retargeting without force-pushing or duplicating changes. If required snapshots are not shareable, request authorized transfer or the documented reproducible acquisition process; validate hashes. Do not silently replace assets with fixtures.
 
+Before tests or build on a clean checkout, run inside `mars_explorer/`:
+
+```bash
+python3 -B scripts/rover_snapshots.py --fetch
+python3 -B scripts/rover_snapshots.py
+```
+
+The four NASA originals remain outside Git. A mismatch stops acquisition without replacing the current local files. Do not update the pinned hashes without science and redistribution review. See `docs/claude_handoff.md` for macOS, Android and Claude Code MCP setup.
+
 Run a bounded baseline: installed `claude --version`, Flutter/Dart versions, `flutter doctor -v`, `flutter devices`, `flutter pub get --enforce-lockfile`, format check, `flutter analyze --no-pub --fatal-infos`, `flutter test --no-pub --coverage`. Use the verified project SDK and lockfile; only fix baseline blockers with approval. Record results at the actual SHA. Summarize baseline, gaps, task dependencies and exact file ownership; proceed directly with approved M05/M06 unless a material blocker or decision requires human input.
 
 ## 3. Architecture — non-negotiable course alignment
