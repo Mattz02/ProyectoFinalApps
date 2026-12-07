@@ -1,5 +1,17 @@
 # Bitácora de IA
 
+## M05/M06 — revisión correctiva, 2026-12-07 UTC
+
+El supervisor autorizó este worktree como editable y los commits locales desde `9e08ab73`; excluyó Antigravity, publicación, merge y M07. Mission Control fue el único escritor. Se pidieron análisis de solo lectura, sin cambios de perfiles ni ejecución de MCP en esta sesión:
+
+| Rol | Sesión | Aporte recibido |
+|---|---|---|
+| Architect | `ses_dadb2061affewQ8JDXFTsOUfjv` | Identificó mutación del borrador durante la escritura, pérdida de notificación al desmontar el editor y falta de visualización de errores devueltos al guardar. |
+| Planetary Data | `ses_dadb08755ffefOABt8Il9f6Hae` | Confirmó que un `PlanningRegion` arbitrario no prueba procedencia y recomendó derivar los límites de la misma instantánea local verificada. No se cambiaron fuentes ni coordenadas. |
+| Security Reviewer como QA de solo lectura | `ses_dadaf61d5ffej2Q4PEvny0bgi3` | Derivó aserciones independientes sobre guardado diferido, persistencia del último reloj, IME y rechazo sin escrituras. Se usó este rol porque el perfil QA existente apunta a Antigravity. No se afirma ejecución de pruebas por el revisor. |
+
+**Correcciones verificadas por Mission Control:** la primera edición del test AC08 colocó un `import` al final del archivo (error de compilación); se corrigió antes de reejecutar la regresión. En AC21, recuperar el foco del nombre no bastó: el caso de coordenadas descubrió overflow del diálogo a 2× con inset, y `Siguiente` no enfocaba longitud tras volverlo desplazable. Se añadieron ambos controles y se mantuvieron las aserciones. [Evidencia y límites](../evidencias/M06-correcciones-locales.md); revisión humana del delta pendiente.
+
 ## Verificación previa (2026-12-05, fecha local)
 
 - **M00-VERIFY-ARCH / Architect / `openai/gpt-6.2-astra`** (`ses_db841bb9bffea1JznC1FnKV5xr`). Encargo: inventario de arquitectura respecto a AGENTS §4. El primer pase se detuvo por `docs/` ausente; Mission Control acotó la reanudación a archivos existentes, sin convertir la ausencia esperada en bloqueo. El segundo pase identificó el contador, ausencia de capas/Provider/sqflite y regresión 0→1.
@@ -76,3 +88,26 @@ El supervisor aprobó M01 y autorizó el ciclo. Se verificaron merge del PR #1 y
 - El supervisor informó revisión personal funcional, visual, científica y técnica de M02–M04, los aprobó y autorizó cuatro commits locales (uno por hito y otro de traspaso). Designó al segundo colaborador para M05/M06 desde macOS con Claude Code y ordenó no implementarlos aquí.
 - Tras revisar el índice del usuario, confirmó que los cuatro JSON se conservan fuera de Git hasta aclarar los términos. Las tres capturas originales se preservan también en disco y no se publican. Incluimos referencias, metadatos, hashes y el script portable. Se corroboró adquisición exacta en un directorio Linux sin snapshots. El script reporta checksum esperado/recibido y aborta sin modificar copias en caso de discrepancia.
 - `CLAUDE.md` es consistente con `AGENTS.md` y la skill es una copia byte a byte, no una ejecución afirmada. El host denegó editar directamente el workflow raíz y `CLAUDE.md`; no se eludieron permisos. El parche manual validado prepara CI, limita la redistribución del APK y añade los comandos a `CLAUDE.md`. No se publicaron datos, se cambió CI remoto ni se inició M05/M06.
+
+## M05–M06 — Claude Code en macOS, 6 dic. 2026 (segundo colaborador)
+
+**Autorización humana real:** el segundo colaborador entregó el prompt de continuación, aprobó instalar la cadena de herramientas (Android Studio/SDK, Flutter 3.47.5, AVD, MCP local) y pidió terminar con commits y PR, sin merge. Base verificada: `origin/main` `6798524` (merge del PR #2, M02–M04). Rama `feat/m05-m06-expeditions`. Sesión principal: Claude Code 2.1.337, modelo **Claude Opus 5.5** (`claude-opus-5-5`), único escritor de `lib/` y de la integración.
+
+| Encargo y rol | Subagente Claude Code / modelo | Resultado verificado y decisión |
+|---|---|---|
+| M05-QA-DOMAIN: pruebas BDD independientes antes de implementar | `general-purpose`, **Sonnet 5.5**; dueño exclusivo de `test/domain/expedition_{domain,save}_test.dart` | Invocó la skill `mars-data-testing` de forma nativa. 33 pruebas con oráculos analíticos (`R·π/180`, meridianos, antimeridiano) sin llamar a `marsDistanceKm`. Rojo reproducido por la sesión principal: `+0 -33`, todas por `UnimplementedError` de los stubs; tras implementar, verde `+33` al primer intento. Señaló 9 ambigüedades de contrato (bordes inclusivos, ±90, antimeridiano…), resueltas y documentadas en el código. |
+| M05/M06-ARCH: revisión de contratos y plan | `Plan` (solo lectura), **Opus 5.5** | Bloqueantes aceptados: reutilización de IDs sin `AUTOINCREMENT` (un punto retenido podía chocar y producir un falso fallo), timestamps no UTC/microsegundos (AC08), cambios en archivos compartidos sin coordinar. También: etiqueta sin cotas, desempate del orden, contador de nombre en puntos de código, cambio de región en update. Rechazado con razón: constructor privado de `PlanningRegion`. |
+| M05-QA-UI: ViewModel y widgets del editor | `general-purpose`, **Sonnet 5.5**; dueño de `test/presentation/expedition_editor_*_test.dart` | 28 pruebas; incluyen toque→coordenada con tolerancia `1e-6°`, arrastre y pellizco de dos dedos sin añadir puntos (AC04), deshacer, descarte y doble guardado. **Encontró un defecto real del agente principal** (abajo). |
+| M06-QA: SQLite real e host | `general-purpose`, **Sonnet 5.5**; dueño de `integration_test/` y de las pruebas nuevas de repositorio/lista | 13 pruebas de integración en el emulador (reapertura real, rollback por `CHECK`, cascada, FK, inyección literal, AUTOINCREMENT, apertura concurrente y recuperación) y 45 de host (27 repositorio, 10 ViewModel, 8 página). No halló defectos de producción. Retiró un import tras su corrida en dispositivo; la sesión principal repitió la suite en el emulador: `+13: All tests passed!`, y confirmó con `git status` que no tocó pruebas existentes. |
+| M05/M06-SEC: revisión de seguridad | `Plan` (solo lectura), **Opus 5.5** | Sin hallazgos críticos/altos/medios. L1 y L2 corregidos (abajo); informativos registrados en [seguridad](seguridad.md). |
+
+**Skill:** la skill del proyecto se descubrió de forma nativa en Claude Code (`.claude/skills/mars-data-testing`, idéntica byte a byte a la de OpenCode según `cmp`). La invocó el subagente QA de dominio y la sesión principal al derivar el oráculo de la región de planificación con Python sobre los GeoJSON originales. Es uso ordinario, **no** una evaluación controlada con/sin skill.
+
+### Errores reales del agente y correcciones
+
+1. **Diseño de layout que no cumplía AC21 (sesión principal).** El editor elegía el layout dividido 5:4 con 584 px de alto a texto 2×; la prueba de QA a 360×640 detectó desbordes de 171 px (pie del mapa) y 409 px (panel de ruta). Corrección: con escala de texto >1.3 se usa el layout desplazable y las alturas crecen con el texto. La misma prueba pasó después, sin cambiar sus aserciones.
+2. **Contratos de persistencia frágiles (sesión principal, detectado por Architect).** El plan reinsertaba puntos con IDs explícitos sin `AUTOINCREMENT` y tomaba `DateTime.now` local con microsegundos. Corrección: `AUTOINCREMENT`, retención de IDs solo si pertenecen a la expedición y no se repiten, reloj UTC truncado a ms y `updated_at = max(ahora, creación)`.
+3. **Regla de etiqueta divergente entre dominio y SQLite (detectado por Security Reviewer, L1/L2).** El dominio medía la etiqueta recortada y la DB el valor crudo; `sourceWaypointId` no tenía cota en el dominio. Corrección: `SaveExpedition` guarda etiquetas recortadas (vacía → nula) y `ValidateExpedition` acota el ID de origen a 1–64 (`pointSourceInvalid`). Pruebas de regresión en `test/domain/expedition_security_regression_test.dart`, escritas **después** del arreglo (no hay evidencia roja previa para este caso).
+4. **Hallazgo de entorno, no del agente:** el JSON de waypoints de Perseverance en Git tenía LF en lugar del CRLF original (SHA distinto). Se restauraron los bytes fijados con el script oficial y se añadió `.gitattributes` (`-text`); commit separado `aaadcac`. Con la copia anterior fallaban 2 pruebas de `rover_assets_test.dart`.
+
+**MCP:** invocación real descrita en [mcp.md](mcp.md); la denegación de `roots` fuera de la allowlist quedó registrada como evidencia de mínimo privilegio del host.

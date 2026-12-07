@@ -99,3 +99,18 @@ Ubicaciones de referencia, no instrucción para generar archivos vacíos. La gal
 | A03 SQLite/sqflite y ciclo de vida único | Persistencia local real y testable; atomicidad y asincronía; no imitar tiempo real con nube. | Semana 6, diap. 18–26; `Semana4_ClienteServidor_REST.pdf` (asincronía/JSON). |
 | A04 Assets verificados + cartografía de Marte | Reproducción offline y diferencia histórica/modelada; la proyección/medición requieren verificación independiente. | AGENTS §§5–7, guía NASA pp. 23–24. |
 | A05 SDD → BDD → TDD → revisión | Spec primero; prueba independiente roja/verde si corresponde; revisión humana bajo CI. | Semana 7, diap. 8–18, 23–31; Semana 8, diap. 4–12, 15–22; `Proyecto_Final.pdf`, pp. 2–7. |
+
+## Implementación real M05/M06 (Claude Code, segundo colaborador, 6 dic. 2026)
+
+Estructura por capas sin cambios de forma; todo nuevo archivo vive en `domain/`, `data/` o `presentation/` y el [check de arquitectura](../scripts/architecture_check.dart) pasa 12/12. Esquema, contratos y semántica transaccional en [api.md](api.md).
+
+| Capa | Archivos nuevos o tocados | Decisión |
+|---|---|---|
+| domain | `entities/{expedition,planning_region}.dart`, `errors/expedition_failure.dart`, `repositories/expedition_repository.dart`, `usecases/{calculate_route_distance,validate_expedition,save_expedition,list_expeditions,get_expedition,delete_expedition}.dart` | Reutiliza `marsDistanceKm` y `marsMeanRadiusKm` sin editar `mars_geometry.dart`. `SaveExpedition` reúne crear/actualizar (comparten validación, recorte y reloj UTC). Problemas de validación tipados; el texto en español se decide en presentación. |
+| data | `database/app_database.dart`, `models/expedition_model.dart`, `datasources/expedition_sqlite_datasource.dart`, `repositories/expedition_repository_impl.dart` | `sqflite` + `path` ya fijados en M01; ninguna dependencia nueva. |
+| presentation | `viewmodels/{expedition_editor,expeditions}_viewmodel.dart`, `pages/{expedition_editor_page,expeditions_page,home_shell,expedition_navigation}.dart`, `state/expedition_messages.dart`, `mars_explorer_app.dart`; cambios **aditivos** en `widgets/rover_map.dart` y `theme/explorer_theme.dart` | Editor con ViewModel por ruta (borrador inmutable, pila de deshacer acotada a 100 pasos, distancias derivadas), lista app-scoped que se refresca tras cada escritura confirmada. `RoverMap` recibe parámetros opcionales (`plannedRoute`, `planningMode`, `onPlanningTap`); sin ellos el Explorador se comporta igual. Ruta hipotética en lavanda, discontinua y numerada (no solo color). |
+| raíz | `main.dart` | Un `AppDatabase`, repositorios y casos de uso inyectados por constructor; `MultiProvider` registra casos de uso y ViewModels. `ExplorerApp` del primer colaborador se conserva para sus pruebas; la app completa arranca con `MarsExplorerApp` (`NavigationBar` Explorar / Expediciones). |
+
+Gestos (AC04): el toque se reconoce en un `GestureDetector.onTapUp` fuera del `InteractiveViewer`; la arena de gestos asigna arrastre y pellizco al visor, así que no añaden puntos (prueba de widget con arrastre y pellizco de dos dedos). En modo plan, un toque sobre un punto de paso histórico (radio de 24 px existente) toma su coordenada exacta y guarda su ID, pero el punto sigue siendo hipotético. Alternativa accesible sin mapa: diálogo de coordenadas en grados decimales.
+
+Decisiones de revisión registradas: se rechazó volver privado el constructor de `PlanningRegion` (los fixtures sintéticos lo usan y el flujo de guardado solo construye regiones con `fromSnapshot`; los `CHECK` de SQLite acotan rangos canónicos). Pendiente de coordinación con el primer colaborador: el checker no restringe paquetes externos en presentación (p. ej. `sqflite`), por ser un archivo compartido de CI.

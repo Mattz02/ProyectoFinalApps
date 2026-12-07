@@ -1,5 +1,38 @@
 # Progreso
 
+## Estado actual — revisión correctiva M05/M06
+
+- **Actualizado:** 2026-12-07 UTC. **Estado del delta: `READY_FOR_REVIEW` local**, no `DONE`. Rama `fix/m05-m06-completion`, base `9e08ab73`, código verificado hasta `62eaabd`. M07 no iniciado.
+- **F04/F05/F07 — AC07/08/09/21:** correcciones locales de fecha de modificación transaccional, bloqueo de edición y salida durante guardado con actualización de lista, continuidad de foco y entrada por teclado, validación en el repositorio contra la región de la instantánea verificada. Sin cambios de dependencia, esquema o datos.
+- **Evidencia de ejecución:** [comandos, rojo/verde AC09 y resultados](../evidencias/M06-correcciones-locales.md). Android SQLite: AC09 **3/5 antes**, **5/5 después**, suite completa **15/15**. Host: **175/175** con cobertura, incluyendo arquitectura **12/12**; análisis fatal-info limpio, formato limpio y APK debug verificado. Hot restart confirmado por Flutter CLI en el AVD.
+- **Pendiente:** revisar el delta y correr los checks del PR contra el SHA correctivo; el CI anterior no se transfiere. No se verificó TalkBack. En el APK corregido se verificaron ambos rovers sin red, pero el guion de UI no completó la creación; repetir el CRUD offline de AC12 completo con interacción manual. El smoke completo histórico corresponde al APK anterior.
+- **Siguiente acción humana:** revisar los commits locales y la evidencia, decidir si incorporar el delta al PR #3 y verificar CI para ese árbol. No publicar el APK sin autorización; no iniciar M07 hasta integrar P0.
+
+## Histórico — M05/M06 (segundo colaborador, Claude Code en macOS)
+
+- **Actualizado:** 2026-12-07 UTC (6 dic. noche, America/Guayaquil).
+- **Hito/tarea:** M05 (editor de expediciones, F04) y M06 (persistencia SQLite, F05). **Estado: `READY_FOR_REVIEW`** (falta CI remoto del PR y revisión humana del primer colaborador). No se inició M07.
+- **Rama/base:** `feat/m05-m06-expeditions` desde `origin/main` `6798524` (merge del PR #2, M02–M04 integrados). Commits: `aaadcac` fix(data), M05, M06 y docs (ver PR).
+- **IDs implementados:** F04 (AC04–AC07, AC21 del editor), F05 (AC07–AC12). AC12 completo verificado en APK sin red con cierre real ([evidencia](../evidencias/M05-M06-android-offline.md)).
+
+| Check (local, macOS arm64, Flutter 3.47.5) | Resultado real |
+|---|---|
+| `flutter doctor -v` | Sin problemas: Android SDK 36.0.0, JBR 25.0.4.1, licencias aceptadas. |
+| `python3 -B scripts/rover_snapshots.py` | Cuatro SHA-256 OK (tras restaurar CRLF de `M20_waypoints.json`, ver bitácora). |
+| `flutter pub get --enforce-lockfile` | OK; `pubspec.yaml`/`pubspec.lock` sin cambios (ninguna dependencia nueva). |
+| `dart format --output=none --set-exit-if-changed lib test scripts integration_test` | 56 archivos, 0 cambios. |
+| `flutter test --no-pub test/architecture_test.dart` | 12/12. |
+| `flutter analyze --no-pub --fatal-infos` | `No issues found!` |
+| `flutter test --no-pub --coverage` | **159/159** (45 previas + 114 nuevas). LCOV global **2003/2398 = 83.5 %**; dominio **196/212 = 92.5 %**; data 232/351 = 66.1 % (el adaptador SQLite se ejerce en el dispositivo, no en LCOV host); presentación 1575/1835 = 85.8 %. |
+| `flutter test integration_test/expedition_persistence_test.dart -d emulator-5554` | **13/13** en Android 16 (SQLite real: reapertura del mismo archivo, rollback por CHECK, cascada, FK, inyección literal, AUTOINCREMENT, apertura concurrente y recuperación). |
+| `flutter build apk --debug --no-pub` | OK; APK final del flujo `46c3b495…7d88`, 155 MB, incluye los cuatro JSON con sus bytes fijados. |
+| Flujo AC12 manual | Explorar ambos → crear → guardar → `am force-stop` + arranque en frío → abrir → editar → borrar, todo en modo avión; SQLite verificado en cada paso. |
+
+- **Pendiente / límites:** CI remoto del PR; revisión del primer colaborador sobre los cambios aditivos en `rover_map.dart` y `explorer_theme.dart` (archivos compartidos); TalkBack real y NFR06 (perfil release) sin medir; las pruebas SQLite reales no corren en CI (no hay emulador y `sqflite_common_ffi` no está aprobado); el checker de arquitectura no limita paquetes externos en presentación (propuesta para el primer colaborador).
+- **Siguiente acción:** revisión humana del PR y CI; después, autorización explícita para M07.
+
+## Histórico previo (M00–M04)
+
 - **Actualizado:** 2026-12-06 UTC.
 - **Hito/tarea:** M02–M04 aprobados; traspaso local para M05/M06.
 - **Estado:** M00/M01 `DONE`. M02–M04 **aprobados localmente** por el supervisor el 6 de diciembre, después de revisar funcionamiento, interfaz, ciencia y técnica. Su integración remota sigue pendiente. M05/M06 corresponden al segundo colaborador con Claude Code; esta sesión no los implementa.

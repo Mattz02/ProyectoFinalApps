@@ -21,3 +21,19 @@ Siete pilares: **identidad/permisos** (roles y allowlist); **inputs no confiable
 - La edición del workflow fuera de la carpeta de la app fue denegada por el host. El supervisor revisó e instaló manualmente el [archivo en la raíz](../../.github/workflows/ci.yml); el agente verificó que es idéntico al [borrador](ci.workflow.yml). Es evidencia de intervención humana y de una denegación respetada, no de aislamiento a nivel del sistema operativo. No hubo cambios de permisos. SHA de acciones completos, checksum del SDK, credenciales de checkout no persistentes; los APK debug de PR son artefactos de prueba no confiables.
 - `.env.example` no tiene claves. `.gitignore` cubre `.env*` y extensiones típicas de claves/keystores, preserva la plantilla y el lockfile. Eso no protege credenciales ya rastreadas ni impide accesos por herramientas. No se probaron denegaciones de secrets con contenido real.
 - [Toolchain](toolchain.md) cubre la revisión inicial de paquetes directos; no sustituye auditoría de transitivos Gradle/pub ni análisis dinámico del sandbox. Alcance de capacidades MCP y shell pendiente de revisión aprobada.
+
+## M05/M06 — expediciones y SQLite (revisión 6 dic. 2026)
+
+Revisión de solo lectura por un subagente Security Reviewer (Claude Code `Plan`, Opus 5.5) sobre el diff contra `aaadcac`, sin hallazgos críticos, altos ni medios. Hallazgos y estado:
+
+| Prioridad / hallazgo | Control y verificación |
+|---|---|
+| Baja L1: la etiqueta se validaba recortada pero se guardaba sin recortar; el `CHECK` de SQLite la habría rechazado como fallo de almacenamiento genérico | `SaveExpedition` guarda etiquetas recortadas (vacía → nula). Regresión en `test/domain/expedition_security_regression_test.dart`. Latente: la UI aún no edita etiquetas. |
+| Baja L2: `sourceWaypointId` sin cota en dominio (la DB exige 1–64) | `ValidateExpedition` añade `pointSourceInvalid`. Misma prueba de regresión. |
+| SQL | Verificado: todo valor va por `whereArgs` o mapas de `insert`/`update`; tablas y orden son constantes; cada escritura es una transacción que usa solo `txn`. Prueba en Android: nombre `Robert'); DROP TABLE expeditions;--` vuelve literal y la tabla sigue existiendo. |
+| Integridad | `PRAGMA foreign_keys = ON` (verificado tras reapertura), `ON DELETE CASCADE`, `UNIQUE(expedition_id, position)`, `CHECK` de rangos y nombre, `AUTOINCREMENT` contra reutilización de IDs, rollback probado con un `CHECK` violado a mitad de la actualización. Nunca se informa éxito antes del commit. |
+| Validación de entrada | Nombre 1–80 puntos de código sin controles C0/C1; coordenadas finitas y dentro de la región; 200 puntos en ViewModel, dominio y `CHECK(position < 200)`. Riesgo residual informativo: no se filtran controles bidi Unicode (solo afectan a la visualización del propio usuario; revisar si se añade exportación P1). |
+| Exposición de errores | La UI muestra mensajes fijos en español; el repositorio solo conserva el tipo de excepción, sin rutas ni SQL. Sin `print`/logs nuevos. |
+| Plataforma | Sin permisos nuevos ni red (el `INTERNET` del manifiesto debug es el de depuración de Flutter). La DB vive en almacenamiento privado (`getDatabasesPath`). `allowBackup` por defecto permite Auto Backup de Android: aceptable porque no hay datos personales; queda como límite documentado. |
+| Cadena de suministro | Sin cambios en `pubspec.yaml`/`pubspec.lock`. MCP Dart en ámbito local con `--disable` de creación de proyectos, autofix, formato, pub y control de apps; ninguna configuración de Claude/MCP versionada. Claude Code denegó un tool MCP fuera de la allowlist durante la invocación registrada ([mcp](mcp.md)). |
+| Datos | `.gitattributes` `-text` mantiene los snapshots byte a byte (el hash se verifica sobre bytes crudos). Riesgo residual: manifiesto y datos viven en el mismo repo; los hashes detectan corrupción accidental, no un commit malicioso que cambie ambos (lo cubren revisión y CI). |

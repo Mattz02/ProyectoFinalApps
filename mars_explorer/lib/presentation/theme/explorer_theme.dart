@@ -14,6 +14,11 @@ abstract final class ExplorerTheme {
   static const Color gridLine = Color(0xFF263040);
   static const Color errorRose = Color(0xFFF28B82);
 
+  /// Hypothetical user expedition routes. Deliberately distinct from the
+  /// copper historical traverse and the ice-blue waypoints; the route is
+  /// also dashed and numbered so it is not identified by color alone.
+  static const Color plannedRoute = Color(0xFFB9A7F5);
+
   static const TextStyle tabularStyle = TextStyle(
     fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
   );

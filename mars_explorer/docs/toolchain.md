@@ -39,3 +39,14 @@ El guard analiza la sintaxis Dart de todos los archivos de `lib/`, incluida la r
 ## CI ejecutado en GitHub
 
 El supervisor instaló el [borrador histórico](ci.workflow.yml) en [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) sin ampliar permisos del agente. El primer run falló porque `sdkmanager` no estaba en `PATH`; `45fa6f0` usa la ruta bajo `ANDROID_HOME`, única diferencia entre el borrador histórico y el workflow probado. El [run 47677875283](https://github.com/Mattz02/ProyectoFinalApps/actions/runs/47677875283) pasó con Temurin 25.0.5-2 y publicó ambos artefactos. Los SHA de acciones se verificaron vía GitHub API (`actions/checkout:v6`, `actions/setup-java:v5`, `actions/upload-artifact:v6`); Flutter Linux se comprueba con el digest del [manifiesto oficial](https://storage.googleapis.com/flutter_infra_release/releases/releases_linux.json). Ubuntu 24.04, JDK major 25 y paquetes SDK no son una imagen hermética. El job solicita `contents: read`, no persiste credenciales y no usa `pull_request_target`. El APK debug de un PR no es candidato de release.
+
+## Entorno del segundo colaborador (macOS, 6 dic. 2026)
+
+| Componente | Versión real |
+|---|---|
+| Host | macOS 27.0, Apple Silicon `arm64`. |
+| Flutter/Dart | 3.47.5 estable, framework `6a19cca564`, Dart 3.13.4, desde el zip oficial `flutter_macos_arm64_3.47.5-stable.zip` (SHA-256 del manifiesto verificado `d4dd908b…cead`) en `~/development/flutter`. Se retiró una instalación Homebrew 3.47.1 para no tener dos SDK. |
+| Android | Android Studio (Homebrew) con JBR 25.0.4.1 seleccionado vía `flutter config --jdk-dir`; `android-commandlinetools` para instalar plataforma 36, build-tools 36.0.0, NDK 28.2.13676358, emulador 37.3.10 e imagen `android-36;google_apis;arm64-v8a`. AVD Pixel 7 (Android 16). `flutter doctor -v` sin problemas. |
+| Agente | Claude Code 2.1.337; sesión principal Opus 5.5, subagentes Sonnet 5.5 (QA) y Opus 5.5 (Architect/Security, solo lectura); Dart MCP 1.2.2 en ámbito local. |
+
+Ningún cambio en `pubspec.yaml`, `pubspec.lock`, Gradle ni CI. Los mismos comandos de la sección anterior pasan en este equipo; además `flutter test integration_test/expedition_persistence_test.dart -d <emulador>` para SQLite real.
