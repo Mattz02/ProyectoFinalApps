@@ -6,7 +6,7 @@ No hay servidor REST propio ni red en ejecución: la "API" de la app son los pue
 
 | Contrato | Archivo | Comportamiento |
 |---|---|---|
-| `ExpeditionRepository` | `lib/domain/repositories/expedition_repository.dart` | `list()` (más reciente primero), `findById(id)`, `create(draft, nowUtc)`, `update(draft, nowUtc)`, `delete(id)`. Lanza solo `ExpeditionFailure` (`validation`, `notFound`, `storage`), nunca excepciones de SQLite. |
+| `ExpeditionRepository` | `lib/domain/repositories/expedition_repository.dart` | `list()` (más reciente primero), `findById(id)`, `create(draft, nowUtc)`, `update(draft, nowUtc)`, `delete(id)`. Los errores de operación son `ExpeditionFailure` (`validation`, `notFound`, `storage`), no excepciones de SQLite. Mal uso del contrato (crear con ID o actualizar sin ID) produce `ArgumentError`. |
 | `CalculateRouteDistance` | `lib/domain/usecases/calculate_route_distance.dart` | Tramo `i` = Haversine(`p[i]`, `p[i+1]`) con el `marsDistanceKm` existente (R = 3389.5 km); total = suma de tramos; <2 puntos → 0 tramos y 0 km. Precisión completa hasta la vista. |
 | `ValidateExpedition` | `lib/domain/usecases/validate_expedition.dart` | Devuelve los `ExpeditionIssue`: nombre recortado 1–80 puntos de código sin caracteres de control; 2–200 puntos; cada punto dentro de la región; región del mismo rover; etiqueta opcional 1–80 e ID de referencia opcional 1–64, sin controles. |
 | `SaveExpedition` | `lib/domain/usecases/save_expedition.dart` | Valida antes de escribir (si falla, no llama al repositorio), recorta el nombre, toma la hora del reloj inyectado en UTC truncada a milisegundos y crea (`id == null`) o actualiza. Sustituye a los propuestos `create_expedition`/`update_expedition`: ambos compartían validación, normalización y reloj. |

@@ -1,6 +1,14 @@
 # Progreso
 
-## Estado actual — M05/M06 (segundo colaborador, Claude Code en macOS)
+## Estado actual — revisión correctiva M05/M06
+
+- **Actualizado:** 2026-12-07 UTC. **Estado del delta: `READY_FOR_REVIEW` local**, no `DONE`. Rama `fix/m05-m06-completion`, base `9e08ab73`, código verificado hasta `62eaabd`. M07 no iniciado.
+- **F04/F05/F07 — AC07/08/09/21:** correcciones locales de fecha de modificación transaccional, bloqueo de edición y salida durante guardado con actualización de lista, continuidad de foco y entrada por teclado, validación en el repositorio contra la región de la instantánea verificada. Sin cambios de dependencia, esquema o datos.
+- **Evidencia de ejecución:** [comandos, rojo/verde AC09 y resultados](../evidencias/M06-correcciones-locales.md). Android SQLite: AC09 **3/5 antes**, **5/5 después**, suite completa **15/15**. Host: **175/175** con cobertura, incluyendo arquitectura **12/12**; análisis fatal-info limpio, formato limpio y APK debug verificado. Hot restart confirmado por Flutter CLI en el AVD.
+- **Pendiente:** revisar el delta y correr los checks del PR contra el SHA correctivo; el CI anterior no se transfiere. No se verificó TalkBack. En el APK corregido se verificaron ambos rovers sin red, pero el guion de UI no completó la creación; repetir el CRUD offline de AC12 completo con interacción manual. El smoke completo histórico corresponde al APK anterior.
+- **Siguiente acción humana:** revisar los commits locales y la evidencia, decidir si incorporar el delta al PR #3 y verificar CI para ese árbol. No publicar el APK sin autorización; no iniciar M07 hasta integrar P0.
+
+## Histórico — M05/M06 (segundo colaborador, Claude Code en macOS)
 
 - **Actualizado:** 2026-12-07 UTC (6 dic. noche, America/Guayaquil).
 - **Hito/tarea:** M05 (editor de expediciones, F04) y M06 (persistencia SQLite, F05). **Estado: `READY_FOR_REVIEW`** (falta CI remoto del PR y revisión humana del primer colaborador). No se inició M07.

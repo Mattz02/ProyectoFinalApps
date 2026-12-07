@@ -1,5 +1,17 @@
 # Bitácora de IA
 
+## M05/M06 — revisión correctiva, 2026-12-07 UTC
+
+El supervisor autorizó este worktree como editable y los commits locales desde `9e08ab73`; excluyó Antigravity, publicación, merge y M07. Mission Control fue el único escritor. Se pidieron análisis de solo lectura, sin cambios de perfiles ni ejecución de MCP en esta sesión:
+
+| Rol | Sesión | Aporte recibido |
+|---|---|---|
+| Architect | `ses_dadb2061affewQ8JDXFTsOUfjv` | Identificó mutación del borrador durante la escritura, pérdida de notificación al desmontar el editor y falta de visualización de errores devueltos al guardar. |
+| Planetary Data | `ses_dadb08755ffefOABt8Il9f6Hae` | Confirmó que un `PlanningRegion` arbitrario no prueba procedencia y recomendó derivar los límites de la misma instantánea local verificada. No se cambiaron fuentes ni coordenadas. |
+| Security Reviewer como QA de solo lectura | `ses_dadaf61d5ffej2Q4PEvny0bgi3` | Derivó aserciones independientes sobre guardado diferido, persistencia del último reloj, IME y rechazo sin escrituras. Se usó este rol porque el perfil QA existente apunta a Antigravity. No se afirma ejecución de pruebas por el revisor. |
+
+**Correcciones verificadas por Mission Control:** la primera edición del test AC08 colocó un `import` al final del archivo (error de compilación); se corrigió antes de reejecutar la regresión. En AC21, recuperar el foco del nombre no bastó: el caso de coordenadas descubrió overflow del diálogo a 2× con inset, y `Siguiente` no enfocaba longitud tras volverlo desplazable. Se añadieron ambos controles y se mantuvieron las aserciones. [Evidencia y límites](../evidencias/M06-correcciones-locales.md); revisión humana del delta pendiente.
+
 ## Verificación previa (2026-12-05, fecha local)
 
 - **M00-VERIFY-ARCH / Architect / `openai/gpt-6.2-astra`** (`ses_db841bb9bffea1JznC1FnKV5xr`). Encargo: inventario de arquitectura respecto a AGENTS §4. El primer pase se detuvo por `docs/` ausente; Mission Control acotó la reanudación a archivos existentes, sin convertir la ausencia esperada en bloqueo. El segundo pase identificó el contador, ausencia de capas/Provider/sqflite y regresión 0→1.

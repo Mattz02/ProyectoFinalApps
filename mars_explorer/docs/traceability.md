@@ -18,6 +18,17 @@ Los nombres de tests nuevos y paths de implementación son **propuestos**, no pr
 
 El supervisor aprobó M02–M04 tras revisión funcional, visual, científica y técnica (06 dic. 2026). Las pruebas locales se repitieron antes del [traspaso](claude_handoff.md). El manifiesto y el script están incluidos; los originales y capturas no se rastrean. La aprobación local no acredita CI remoto nuevo, redistribución ni ejecución de macOS/Claude.
 
+## Delta correctivo M05/M06
+
+Resultados locales, pendientes de revisión humana y CI del SHA correctivo. [Comandos, red/green y límites](../evidencias/M06-correcciones-locales.md).
+
+| Requisito | Aceptación | Pruebas | Implementación | Commit |
+|---|---|---|---|---|
+| F04/F05 | AC07 | `expedition_repository_impl_test.dart`, `expedition_editor_page_test.dart`, `expedition_persistence_test.dart` | `expedition_repository_impl.dart`, `validate_expedition.dart`, `expedition_editor_viewmodel.dart`, `main.dart` | `62eaabd` |
+| F05 | AC08 | `expeditions_page_test.dart` (guardado diferido y lista); `expedition_persistence_test.dart` (cierre/reapertura) | `expedition_editor_page.dart`, `expedition_editor_viewmodel.dart` | `8f6eed2` |
+| F05 | AC09 | `expedition_persistence_test.dart`, `expedition_sqlite_timestamp_test.dart` | `expedition_sqlite_datasource.dart` | `215c76e` |
+| F04/F07 | AC21 | `expedition_editor_page_test.dart` (foco/selección, teclado y tamaños) | `expedition_editor_page.dart` | `b869a87` |
+
 ## Rúbrica académica (Proyecto_Final.pdf, pp. 2–7)
 
 | Requisito | Aceptación/gate | Prueba / artefacto | PR/commit | Evidencia y estado |
