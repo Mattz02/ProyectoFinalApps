@@ -215,7 +215,7 @@ void main() {
     expect(list.last.id, other.id);
   });
 
-  testWidgets('AC09 clock before createdAt never moves updatedAt back', (
+  testWidgets('AC09 clock before creation still advances modification', (
     tester,
   ) async {
     final created = await repo.create(newDraft('Reloj'), nowUtc: t1);
@@ -223,11 +223,46 @@ void main() {
       created.toDraft(),
       nowUtc: t0, // earlier than createdAt
     );
-    expect(updated.updatedAtUtc, created.createdAtUtc);
+    expect(updated.updatedAtUtc.isAfter(created.updatedAtUtc), isTrue);
     expect(
       (await repo.findById(created.id)).updatedAtUtc,
-      created.createdAtUtc,
+      updated.updatedAtUtc,
     );
+  });
+
+  testWidgets('AC09 same millisecond and regressed clock persist in order', (
+    tester,
+  ) async {
+    final original = await repo.create(newDraft('Original'), nowUtc: t0);
+    final other = await repo.create(newDraft('Otra'), nowUtc: t1);
+    final first = await repo.update(original.toDraft(), nowUtc: t1);
+    final sameTick = await repo.update(first.toDraft(), nowUtc: t1);
+    final reordered = sameTick.points.reversed.toList(growable: false);
+    final last = await repo.update(
+      ExpeditionDraft(
+        id: sameTick.id,
+        name: 'Editada',
+        rover: sameTick.rover,
+        points: reordered,
+      ),
+      nowUtc: t0.add(const Duration(minutes: 15)),
+    );
+
+    expect(first.updatedAtUtc, t1);
+    expect(sameTick.updatedAtUtc.isAfter(first.updatedAtUtc), isTrue);
+    expect(last.updatedAtUtc.isAfter(sameTick.updatedAtUtc), isTrue);
+
+    await appDb.close();
+    wire();
+    final saved = await repo.findById(original.id);
+    expect(saved.id, original.id);
+    expect(saved.createdAtUtc, t0);
+    expect(saved.createdAtUtc.isUtc, isTrue);
+    expect(saved.updatedAtUtc, last.updatedAtUtc);
+    expect(saved.updatedAtUtc.isUtc, isTrue);
+    expect(saved.name, 'Editada');
+    expect(saved.points.map((p) => p.id), reordered.map((p) => p.id));
+    expect((await repo.list()).map((e) => e.id), [original.id, other.id]);
   });
 
   testWidgets('AC09 update of a missing id is notFound', (tester) async {

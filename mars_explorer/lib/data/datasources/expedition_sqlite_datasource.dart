@@ -79,7 +79,7 @@ class ExpeditionSqliteDataSource {
     return db.transaction((txn) async {
       final existing = await txn.query(
         _expeditions,
-        columns: ['region_id', 'created_at_utc'],
+        columns: ['region_id', 'updated_at_utc'],
         where: 'id = ?',
         whereArgs: [id],
       );
@@ -87,7 +87,14 @@ class ExpeditionSqliteDataSource {
       if (existing.single['region_id'] != record.regionId) {
         throw const RegionChangeRejected();
       }
-      final createdAt = existing.single['created_at_utc']! as int;
+      final previousUpdate = existing.single['updated_at_utc']! as int;
+      // SQLite stores milliseconds. Advance on every committed edit, even
+      // if the clock repeats a tick or moves backwards.
+      final updatedAt = math.max(record.updatedAtUtcMs, previousUpdate + 1);
+      // Never commit a value that cannot be decoded into a Dart DateTime.
+      if (updatedAt > 8640000000000000) {
+        throw StateError('Expedition update time is out of range.');
+      }
 
       final ownedIds = {
         for (final row in await txn.query(
@@ -103,8 +110,7 @@ class ExpeditionSqliteDataSource {
         _expeditions,
         {
           'name': record.name,
-          // Never move backwards in time, even if the device clock did.
-          'updated_at_utc': math.max(record.updatedAtUtcMs, createdAt),
+          'updated_at_utc': updatedAt,
         },
         where: 'id = ?',
         whereArgs: [id],
