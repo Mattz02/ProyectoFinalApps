@@ -98,3 +98,10 @@ Logs y LCOV en `mars-release-backup/`, directorio local junto a
 `mars_explorer/`; los logs de VM/emulador no deben publicarse sin redactar
 identificadores de sesión. M07 requiere revisión humana y CI de su SHA
 antes de considerar una entrega final.
+
+**Respaldo visual local:** `M09-demo-visual-offline-playback.mp4`
+(13,708 s, 720×1600) muestra los dos rovers y la entrada al editor,
+con la red desconectada. La copia se decodificó de principio a fin
+y se contrastaron fotogramas extraídos. `M09-budget-release.png`
+muestra el simulador en el mismo APK. No sustituye una grabación
+completa con el flujo de persistencia, comparación y narración.

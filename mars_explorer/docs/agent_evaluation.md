@@ -137,6 +137,30 @@ paquete/hash, modelos, 30 min, wrappers y holdout. Probar la raíz es
 distinto de probar un archivo en ella. No reiniciar solo un brazo o
 alterar resultados después de obtenerlos.
 
+### Repetición pareada autorizada
+
+El supervisor aprobó repetir ambos brazos como una ejecución nueva, sin
+alterar los registros fallidos. `M08/rerun-01/` contiene nuevas
+extracciones de ambos paquetes del mismo tar, verificadas por el mismo
+manifiesto. La política añade lectura de los directorios de trabajo
+propios y permite patrones de glob sobre ese árbol. Un primer canario
+mostró que OpenCode autoriza `glob` por patrón y valida el directorio
+en una frontera independiente; se conserva explícitamente la denegación
+de `external_directory`, el montaje exclusivo y el canario negativo
+`glob` fuera del árbol. El resto de las reglas y los perfiles permanece
+idéntico. Los homes siguen separados por
+brazo; se usan nuevas sesiones `run --archived`, sin `--continue` y sin
+herramientas para consultar sesiones previas. No se cambia la infraestructura
+de transporte, wrapper, presupuesto, registro de custodia, modelo o scoring.
+
+El canario positivo de la repetición ejecutó `read /task`, `read /task/TASK.md`,
+`glob /task` y una edición de prueba autorizada en ambas instancias. Lectura
+y glob externos (`/home/isolated`) y escritura no autorizada fueron
+denegados. Arm A no expuso subagentes; B denegó `explore` y ambos
+especialistas autorizados devolvieron `READY`. Los brazos se lanzaron
+después de registrar el nuevo manifiesto de política/canario. El intento
+fallido sigue separado sin modificar sus archivos.
+
 ### Sellado y transferencia (procedimiento; todavía sin entregas)
 
 1. Guardar logs y tiempos de inicio/fin, duración, código de retorno,
