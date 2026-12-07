@@ -1,5 +1,9 @@
 # Traspaso a Claude Code en macOS — M05 y M06
 
+> **Archivo histórico.** El segundo colaborador implementó M05/M06 en el PR #3; el responsable actual figura en `docs/progress.md`. Los cuatro JSON originales ya están rastreados y, desde `aaadcac`, se validan primero con `python3 -B scripts/rover_snapshots.py` desde `mars_explorer/`. `--fetch` queda reservado a recuperación autorizada. Ver [README](../README.md) y [procedencia](data_provenance.md). No usar las antiguas instrucciones de bundle ni distribución como receta vigente.
+
+## Instrucciones originales (históricas)
+
 M02–M04 fueron revisados y aprobados por el supervisor el 6 de diciembre de 2026. La segunda persona es responsable de M05 y M06; este traspaso no implementa M05/M06. `AGENTS.md` sigue siendo la constitución; leer `CLAUDE.md`, `docs/progress.md` y `spec/` antes de editar. Partir del HEAD de `feat/m02-m04-rover-explorer` comunicado por el primer colaborador, no de `main` sin el Explorador. Usar una rama nueva, `feat/m05-m06-expeditions`, desde ese SHA con la autorización del supervisor. No editar ni publicar en la rama del primer colaborador.
 
 ## Bootstrapping sin subir datos al repositorio público

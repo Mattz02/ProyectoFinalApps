@@ -9,15 +9,15 @@ Mars Explorer permite explorar los recorridos históricos de Perseverance (Jezer
 
 ## 1. Estado del proyecto y alcance
 
-| Hito | Estado al cierre local del ciclo M02–M04 (6 de diciembre de 2026) |
+| Hito | Estado del candidato del PR #3 |
 |---|---|
 | M00 | Especificación, arquitectura y planificación aprobadas. |
 | M01 | Fundamentos, pruebas de arquitectura y CI integrado. |
 | M02 | Cuatro instantáneas originales NASA/JPL MMGIS, manifiesto y parser verificados localmente. |
 | M03 | Haversine, proyección local reversible y mapa interactivo. |
 | M04 | Explorador de ambos rovers, selección y detalles de puntos, créditos y estados de error. Aprobado localmente por el supervisor. |
-| M05 | Siguiente: editor y planificador de expediciones. |
-| M06 | Siguiente: CRUD y persistencia SQLite. |
+| M05 | Editor de expediciones implementado; correcciones verificadas localmente, pendientes de integración humana. |
+| M06 | CRUD SQLite y smoke offline verificados localmente; pendientes de integración humana. |
 | M07–M09 | Mejoras competitivas, evaluación, seguridad, documentación y entrega. |
 
 Consultar [el registro de progreso](docs/progress.md), [el roadmap](docs/roadmap.md) y los PRs para conocer el estado vigente. Los resultados de CI del ciclo M02–M04 deben comprobarse en el PR correspondiente; no se presume que estén aprobados por la existencia de commits locales.
@@ -240,20 +240,15 @@ Si ya existe esa rama, usar `git switch feat/m05-m06-expeditions` y verificar su
 
 Todos los comandos Flutter y de adquisición que siguen se ejecutan desde **`mars_explorer/`**, donde está `pubspec.yaml`. Los workflows de GitHub Actions se encuentran en la raíz Git, un nivel superior.
 
-### 5.2. Aprovisionar las cuatro instantáneas originales (obligatorio antes de tests y build)
+### 5.2. Validar las cuatro instantáneas rastreadas antes de probar o compilar
 
-Los JSON originales de Perseverance y Curiosity (traverse y waypoints por rover) se descargan desde sus fuentes oficiales. El equipo decidió no rastrearlos en Git mientras se aclaran sus condiciones de redistribución. El manifiesto, el script de adquisición y su documentación sí forman parte del traspaso.
-
-**No basta con clonar el repositorio.** Ejecutar los comandos exactos del procedimiento de adquisición original que figura en el apéndice de este README, si está presente. También consultar [docs/claude_handoff.md](docs/claude_handoff.md) y [docs/data_provenance.md](docs/data_provenance.md). El paso de adquisición de CI es la referencia ejecutable para los argumentos vigentes; se puede localizar desde la raíz Flutter con:
+Desde `mars_explorer/`, verificar primero los cuatro originales incluidos en Git. `aaadcac` corrige los bytes del candidato para mantener los hashes del manifiesto:
 
 ```bash
-repo_root="$(git rev-parse --show-toplevel)"
-grep -n -i -A 12 -B 2 -E 'snapshot|acqui|dataset|NASA|provision' \
-  "$repo_root/.github/workflows/ci.yml"
-ls -la scripts/
+python3 -B scripts/rover_snapshots.py
 ```
 
-Revisar el paso que descarga y valida los datos y ejecutar sus comandos reales de `run:` desde `mars_explorer/` (sin el encabezado YAML). Si el workflow utiliza variables del runner, seguir la variante local del apéndice o de la guía. No inventar el nombre del script ni cambiar sus argumentos. La descarga inicial requiere red; una vez empaquetados los assets, la aplicación debe funcionar sin red.
+Si pasan, no descargar. Si faltan o falla un hash, comprobar primero el SHA del checkout y respetar `.gitattributes`. Solo como recuperación explícita y autorizada puede ejecutarse `python3 -B scripts/rover_snapshots.py --fetch`, seguida de la verificación sin flags. La app no descarga datos al ejecutarse.
 
 Comprobar que el procedimiento haya terminado sin error, que existan los cuatro archivos en las rutas indicadas por el manifiesto y que se hayan validado sus hashes SHA-256. El manifiesto debe conservar URLs, fecha de instantánea, unidades, convenciones geográficas, atribución y limitaciones. La integridad del asset también se comprueba antes de su lectura en la app, según la implementación reportada en M04.
 
@@ -479,25 +474,18 @@ Referencias de instalación: [Flutter Android](https://docs.flutter.dev/platform
 
 **Nota de portabilidad:** esta guía se basa en el toolchain Linux/Android y el CI informados por el proyecto, y en documentación oficial de las herramientas. El primer colaborador no ha ejecutado Claude Code ni la app desde un Mac. El segundo colaborador debe confirmar el entorno y registrar los resultados antes de comenzar M05/M06.
 
-## Apéndice: instrucciones originales de adquisición
-
-# Mars Explorer
-
-Explorador educativo offline de las trayectorias históricas de **Perseverance (Jezero)** y **Curiosity (Gale–Mount Sharp)**. Incluye mapa esquemático interactivo, puntos de paso y detalle con procedencia de NASA/JPL-Caltech · MMGIS. No es un producto oficial, un instrumento de navegación ni una evaluación del terreno. Planificación y persistencia de expediciones corresponden a M05–M06 y aún no están implementadas.
-
-## Ejecutar desde un checkout limpio
+## 14. Comprobación rápida desde un checkout limpio
 
 Desde `mars_explorer/`, con Flutter **3.47.5** (Dart **3.13.4**) y Python 3:
 
 ```bash
-python3 -B scripts/rover_snapshots.py --fetch
 python3 -B scripts/rover_snapshots.py
 flutter pub get --enforce-lockfile
 flutter devices
-flutter run -d <ID_ANDROID> --no-pub
+flutter run -d ID_ANDROID --no-pub
 ```
 
-`--fetch` descarga los cuatro archivos desde las URL oficiales fijadas en `assets/manifest.json`. La verificación compara bytes, SHA-256 y estructura. Si NASA cambia un archivo, la adquisición **falla sin reemplazar las copias locales ni actualizar el manifiesto**; se debe obtener la instantánea fijada o revisar y autorizar una nueva. Los originales no están rastreados mientras sus condiciones de redistribución no estén confirmadas. El APK compilado utiliza únicamente los datos empaquetados y funciona sin conexión.
+Sustituir `ID_ANDROID` por el valor de `flutter devices`. Que los archivos estén rastreados no constituye autorización de redistribución. El APK empaqueta los datos: conservar la restricción de publicación hasta documentar los derechos aplicables.
 
 ```bash
 dart format --output=none --set-exit-if-changed lib test scripts

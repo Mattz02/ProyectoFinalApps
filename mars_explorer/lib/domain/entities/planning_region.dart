@@ -37,13 +37,14 @@ final class GeoBounds {
     }
   }
 
-  /// Smallest box enclosing [points] expanded by [marginKm] on every side
-  /// using the project's spherical Mars model.
+  /// Angular box enclosing a local cluster, padded using [marginKm]
+  /// and the project's spherical Mars model.
   ///
   /// Longitudes are measured as shortest signed offsets from the first point,
-  /// so a cluster straddling the antimeridian yields a wrapped box. The
-  /// longitude margin uses the highest absolute latitude of the box, which
-  /// guarantees at least [marginKm] east and west everywhere inside it.
+  /// so a cluster straddling the antimeridian yields a wrapped box.
+  /// The latitude padding uses a meridian arc; the longitude padding uses
+  /// a parallel arc at the largest absolute padded latitude. This box is
+  /// not a geodesic buffer or an official or safety boundary.
   factory GeoBounds.enclosing(
     Iterable<GeoCoordinate> points, {
     double marginKm = 0,

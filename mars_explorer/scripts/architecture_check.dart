@@ -93,6 +93,11 @@ String? _checkReference(
   final String target;
   if (uri.scheme == 'package' && segments.length >= 2) {
     if (segments.first != packageName) {
+      final dependency = segments.first;
+      if (layer == 'presentation' &&
+          (dependency == 'sqflite' || dependency.startsWith('sqflite_'))) {
+        return 'SQLite package is not permitted in presentation';
+      }
       return layer == 'domain' || isPart
           ? 'external package is not permitted here'
           : null;
