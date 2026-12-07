@@ -11,6 +11,7 @@ abstract final class ExplorerTheme {
   static const Color textPrimary = Color(0xFFF1E9DF);
   static const Color textMuted = Color(0xFFB6C0CE);
   static const Color borderSubtle = Color(0xFF333C4D);
+  static const Color controlOutline = Color(0xFF6E7B91);
   static const Color gridLine = Color(0xFF263040);
   static const Color errorRose = Color(0xFFF28B82);
 
@@ -48,7 +49,7 @@ abstract final class ExplorerTheme {
       surfaceContainer: surface,
       surfaceContainerHigh: surfaceHigh,
       surfaceContainerHighest: Color(0xFF30394A),
-      outline: borderSubtle,
+      outline: controlOutline,
       outlineVariant: Color(0xFF273040),
     );
 
@@ -86,7 +87,7 @@ abstract final class ExplorerTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(48, 48),
-          side: const BorderSide(color: borderSubtle),
+          side: const BorderSide(color: controlOutline),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         ),
       ),

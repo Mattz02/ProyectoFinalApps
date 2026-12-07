@@ -1,11 +1,16 @@
+import 'dart:math' as math;
+
 import 'package:explorador_marte/domain/entities/expedition.dart';
+import 'package:explorador_marte/domain/entities/geo_coordinate.dart';
 import 'package:explorador_marte/domain/errors/expedition_failure.dart';
+import 'package:explorador_marte/domain/usecases/calculate_mission_budget.dart';
 import 'package:explorador_marte/domain/usecases/load_rover_region.dart';
 import 'package:explorador_marte/domain/usecases/save_expedition.dart';
 import 'package:explorador_marte/presentation/pages/expedition_editor_page.dart';
 import 'package:explorador_marte/presentation/theme/explorer_theme.dart';
 import 'package:explorador_marte/presentation/viewmodels/expedition_editor_viewmodel.dart';
 import 'package:explorador_marte/presentation/widgets/rover_map.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -39,14 +44,17 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider<ExpeditionEditorViewModel>.value(
         value: vm,
-        child: MaterialApp(
-          theme: ExplorerTheme.dark(),
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context)
-                .copyWith(textScaler: TextScaler.linear(textScale)),
-            child: child!,
+        child: Provider<CalculateMissionBudget>.value(
+          value: const CalculateMissionBudget(),
+          child: MaterialApp(
+            theme: ExplorerTheme.dark(),
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(textScale)),
+              child: child!,
+            ),
+            home: ExpeditionEditorPage(onSaved: saved.add),
           ),
-          home: ExpeditionEditorPage(onSaved: saved.add),
         ),
       ),
     );
@@ -86,6 +94,93 @@ void main() {
   }
 
   group('map gestures (AC04)', () {
+    testWidgets('transformed and resized map selects free and snapped points', (
+      tester,
+    ) async {
+      await pumpPage(tester);
+      await selectAddMode(tester);
+      final viewer = find.descendant(
+        of: mapFinder(),
+        matching: find.byType(InteractiveViewer),
+      );
+      final originalSize = tester.getSize(viewer);
+      final center = tester.getCenter(viewer);
+      await tester.sendEventToBinding(
+        PointerScrollEvent(
+          position: center - Offset(0, originalSize.height / 3),
+          scrollDelta: const Offset(0, -48),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final controller = tester
+          .widget<InteractiveViewer>(viewer)
+          .transformationController!;
+      expect(controller.value.getMaxScaleOnAxis(), greaterThan(1.2));
+      final beforeDrag = controller.value.getTranslation();
+      await tester.timedDragFrom(
+        center,
+        const Offset(-30, 38),
+        const Duration(milliseconds: 600),
+      );
+      await tester.pumpAndSettle();
+      expect(controller.value.getTranslation(), isNot(beforeDrag));
+      expect(vm.points, isEmpty);
+
+      tester.view.physicalSize = const Size(840, 1060);
+      await tester.pumpAndSettle();
+      expect(tester.getSize(viewer), isNot(originalSize));
+      final origin = tester.getTopLeft(viewer);
+      final size = tester.getSize(viewer);
+      final rect = origin & size;
+      final free = at(18.445, 77.45);
+      final known = at(18.45, 77.455); // Synthetic p_1.
+      // Independently fit the symmetric 0.01° × 0.01° fixture with 28 dp
+      // padding. Radius cancels when both spans and offsets use degree units.
+      final longitudeScale = math.cos(18.445 * math.pi / 180);
+      final pixelsPerDegree = math.min(
+        (size.width - 56) / (0.01 * longitudeScale),
+        (size.height - 56) / 0.01,
+      );
+      Offset pixelFor(GeoCoordinate coordinate) =>
+          origin +
+          MatrixUtils.transformPoint(
+            controller.value,
+            Offset(
+              size.width / 2 +
+                  (coordinate.longitude - 77.45) *
+                      longitudeScale *
+                      pixelsPerDegree,
+              size.height / 2 -
+                  (coordinate.latitude - 18.445) * pixelsPerDegree,
+            ),
+          );
+      expect(rect.contains(pixelFor(free)), isTrue);
+      await tester.tapAt(pixelFor(free));
+      await tester.pumpAndSettle();
+      expect(vm.points.single.sourceWaypointId, isNull);
+      expect(
+        vm.points.single.coordinate.latitude,
+        closeTo(free.latitude, 1e-6),
+      );
+      expect(
+        vm.points.single.coordinate.longitude,
+        closeTo(free.longitude, 1e-6),
+      );
+
+      final nearWaypoint = pixelFor(known) + const Offset(-7, 5);
+      expect(
+        rect.contains(nearWaypoint),
+        isTrue,
+        reason: '$nearWaypoint in $rect',
+      );
+      await tester.tapAt(nearWaypoint);
+      await tester.pumpAndSettle();
+      expect(vm.points, hasLength(2));
+      expect(vm.points.last.sourceWaypointId, 'p_1');
+      expect(vm.points.last.coordinate.latitude, known.latitude);
+      expect(vm.points.last.coordinate.longitude, known.longitude);
+    });
+
     testWidgets('tap in add mode adds a numbered point at the tapped geo', (
       tester,
     ) async {
@@ -169,6 +264,48 @@ void main() {
   });
 
   group('route list (AC05/AC06)', () {
+    testWidgets(
+      'AC15 recalculates after assumptions and changes to the route',
+      (tester) async {
+        await pumpPage(tester);
+        addThree();
+        await tester.pumpAndSettle();
+        final action = find.byKey(const ValueKey('open-mission-budget'));
+        expect(
+          tester.widget<IconButton>(action).tooltip,
+          'Simular presupuesto de misión',
+        );
+        await tester.tap(action);
+        await tester.pumpAndSettle();
+        // 0.03° × 3389.5 × π / 180 = 1.7747… km.
+        expect(find.text('Distancia modelada: 1,77 km'), findsOneWidget);
+        expect(find.text('Tiempo en movimiento: 0,44 h'), findsOneWidget);
+        await tester.enterText(
+          find.byKey(const ValueKey('budget-duration')),
+          '0,5',
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Excede el presupuesto modelado'), findsOneWidget);
+        expect(find.text('Saldo de tiempo: −0,07 h'), findsOneWidget);
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        vm.removePoint(2);
+        await tester.pumpAndSettle();
+        await tester.tap(action);
+        await tester.pumpAndSettle();
+        expect(find.text('Tiempo en movimiento: 0,15 h'), findsOneWidget);
+        expect(find.text('Dentro del presupuesto modelado'), findsOneWidget);
+        await tester.enterText(
+          find.byKey(const ValueKey('budget-reserve')),
+          '100',
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Ingresa 0 o más, y menos de 100.'), findsOneWidget);
+        expect(find.text('Tiempo en movimiento: 0,15 h'), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
     testWidgets('order, move, remove, undo and total semantics', (
       tester,
     ) async {

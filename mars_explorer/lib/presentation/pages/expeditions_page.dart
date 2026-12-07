@@ -4,10 +4,14 @@ import 'package:provider/provider.dart';
 import '../../domain/entities/expedition.dart';
 import '../../domain/entities/rover.dart';
 import '../../domain/errors/expedition_failure.dart';
+import '../../domain/usecases/calculate_mission_budget.dart';
+import '../../domain/usecases/compare_expeditions.dart';
 import '../../domain/usecases/get_expedition.dart';
 import '../state/expedition_messages.dart';
 import '../theme/explorer_theme.dart';
 import '../viewmodels/expeditions_viewmodel.dart';
+import '../viewmodels/mission_budget_viewmodel.dart';
+import 'expedition_comparison_page.dart';
 import 'expedition_navigation.dart';
 
 /// Saved expeditions: open, edit and delete offline.
@@ -16,6 +20,23 @@ class ExpeditionsPage extends StatelessWidget {
 
   /// Region preselected when creating a new expedition from this screen.
   final RoverId defaultRover;
+
+  void _openComparison(BuildContext context) {
+    final compare = context.read<CompareExpeditions>();
+    final calculate = context.read<CalculateMissionBudget>();
+    final list = context.read<ExpeditionsViewModel>();
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => ChangeNotifierProvider.value(
+          value: list,
+          child: ChangeNotifierProvider(
+            create: (_) => MissionBudgetViewModel(calculate),
+            child: ExpeditionComparisonPage(compare: compare),
+          ),
+        ),
+      ),
+    );
+  }
 
   Future<void> _open(BuildContext context, Expedition summary) async {
     final messenger = ScaffoldMessenger.of(context);
@@ -80,8 +101,20 @@ class ExpeditionsPage extends StatelessWidget {
     final vm = context.watch<ExpeditionsViewModel>();
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Mis expediciones'),
+        title: const Text(
+          'Mis expediciones',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
         actions: [
+          IconButton(
+            key: const ValueKey('open-expedition-comparison'),
+            tooltip: 'Comparar expediciones',
+            onPressed: vm.status == ExpeditionsStatus.ready
+                ? () => _openComparison(context)
+                : null,
+            icon: const Icon(Icons.compare_arrows),
+          ),
           IconButton(
             tooltip: 'Actualizar lista',
             onPressed: vm.status == ExpeditionsStatus.loading

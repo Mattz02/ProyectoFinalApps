@@ -7,10 +7,13 @@ import '../../domain/entities/geo_coordinate.dart';
 import '../../domain/entities/rover.dart';
 import '../../domain/entities/rover_region.dart';
 import '../../domain/services/geometry/mars_geometry.dart';
+import '../../domain/usecases/calculate_mission_budget.dart';
 import '../state/expedition_messages.dart';
 import '../theme/explorer_theme.dart';
 import '../viewmodels/expedition_editor_viewmodel.dart';
+import '../viewmodels/mission_budget_viewmodel.dart';
 import '../widgets/rover_map.dart';
+import 'mission_budget_page.dart';
 
 /// Expedition planning screen. Expects an [ExpeditionEditorViewModel]
 /// provided for this route. [onSaved] runs after every successful write so
@@ -26,6 +29,7 @@ class ExpeditionEditorPage extends StatefulWidget {
 
 class _ExpeditionEditorPageState extends State<ExpeditionEditorPage> {
   late final TextEditingController _nameController;
+  MissionBudgetViewModel? _budget;
   // Keep the same EditableText (including its IME connection) when the
   // keyboard changes the available height and the editor becomes scrollable.
   final _headerKey = GlobalKey();
@@ -41,7 +45,22 @@ class _ExpeditionEditorPageState extends State<ExpeditionEditorPage> {
   @override
   void dispose() {
     _nameController.dispose();
+    _budget?.dispose();
     super.dispose();
+  }
+
+  void _openBudget(ExpeditionEditorViewModel editor) {
+    final budget = _budget ??= MissionBudgetViewModel(
+      context.read<CalculateMissionBudget>(),
+    );
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => ChangeNotifierProvider.value(
+          value: budget,
+          child: MissionBudgetPage(distanceKm: editor.measurement.totalKm),
+        ),
+      ),
+    );
   }
 
   Future<void> _save() async {
@@ -183,6 +202,17 @@ class _ExpeditionEditorPageState extends State<ExpeditionEditorPage> {
             overflow: TextOverflow.ellipsis,
           ),
           actions: [
+            IconButton(
+              key: const ValueKey('open-mission-budget'),
+              tooltip: 'Simular presupuesto de misión',
+              onPressed:
+                  vm.status == EditorStatus.ready &&
+                      !vm.isSaving &&
+                      vm.points.length >= 2
+                  ? () => _openBudget(vm)
+                  : null,
+              icon: const Icon(Icons.calculate_outlined),
+            ),
             IconButton(
               key: const ValueKey('undo-edit'),
               tooltip: 'Deshacer última edición de la ruta',

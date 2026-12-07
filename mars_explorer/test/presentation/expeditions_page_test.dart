@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:explorador_marte/domain/entities/expedition.dart';
 import 'package:explorador_marte/domain/entities/rover.dart';
 import 'package:explorador_marte/domain/errors/expedition_failure.dart';
+import 'package:explorador_marte/domain/usecases/calculate_mission_budget.dart';
+import 'package:explorador_marte/domain/usecases/compare_expeditions.dart';
 import 'package:explorador_marte/domain/usecases/delete_expedition.dart';
 import 'package:explorador_marte/domain/usecases/get_expedition.dart';
 import 'package:explorador_marte/domain/usecases/list_expeditions.dart';
@@ -47,6 +49,10 @@ void main() {
     await tester.pumpWidget(
       MultiProvider(
         providers: [
+          Provider<CalculateMissionBudget>.value(
+            value: const CalculateMissionBudget(),
+          ),
+          Provider<CompareExpeditions>.value(value: const CompareExpeditions()),
           ChangeNotifierProvider<ExpeditionsViewModel>.value(value: vm),
           Provider<GetExpedition>.value(value: GetExpedition(sharedRepo)),
           Provider<LoadRoverRegion>.value(
@@ -78,6 +84,61 @@ void main() {
     expect(find.byKey(const ValueKey('expeditions-list')), findsNothing);
     expect(find.byKey(const ValueKey('new-expedition')), findsOneWidget);
   });
+
+  testWidgets(
+    'AC16 compares distinct routes of the same region at large text',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpPage(
+        tester,
+        size: const Size(360, 640),
+        textScale: 2,
+        initial: [
+          buildExpedition(1, 'Ruta', lats: [18.40, 18.45]),
+          buildExpedition(2, 'Ruta', lats: [18.40, 18.50]),
+          buildExpedition(3, 'Gale', rover: RoverId.curiosity),
+        ],
+      );
+      final compare = find.byKey(const ValueKey('open-expedition-comparison'));
+      expect(
+        tester.widget<IconButton>(compare).tooltip,
+        'Comparar expediciones',
+      );
+      await tester.tap(compare);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('compare-select-a')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('compare-route-1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('compare-select-b')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('compare-route-1')), findsNothing);
+      expect(find.byKey(const ValueKey('compare-route-3')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('compare-route-2')));
+      await tester.pumpAndSettle();
+
+      // The second synthetic meridian route is 0.05° longer; at 4 km/h
+      // the delta is 2.9579 km and 0.7395 h before display rounding.
+      const difference = 'Diferencia (B − A): +2,96 km · +0,74 h en movimiento';
+      final result = find.text(difference);
+      final scroll = find.byType(Scrollable).first;
+      await tester.scrollUntilVisible(result, 150, scrollable: scroll);
+      expect(result, findsOneWidget);
+      expect(tester.getSemantics(result).label, contains('Diferencia (B − A)'));
+      final speed = find.byKey(const ValueKey('budget-speed'));
+      await tester.scrollUntilVisible(speed, -150, scrollable: scroll);
+      await tester.enterText(speed, '0');
+      await tester.pumpAndSettle();
+      final invalid = find.text(
+        'Corrige los supuestos para ver la comparación.',
+      );
+      await tester.scrollUntilVisible(invalid, -100, scrollable: scroll);
+      expect(invalid, findsOneWidget);
+      expect(result, findsNothing);
+      expect(tester.takeException(), isNull);
+      semantics.dispose();
+    },
+  );
 
   testWidgets('AC08 pending save locks the draft and refreshes the list once', (
     tester,

@@ -11,6 +11,8 @@ import 'data/repositories/expedition_repository_impl.dart';
 import 'data/repositories/rover_repository_impl.dart';
 import 'domain/entities/planning_region.dart';
 import 'domain/entities/rover.dart';
+import 'domain/usecases/calculate_mission_budget.dart';
+import 'domain/usecases/compare_expeditions.dart';
 import 'domain/usecases/delete_expedition.dart';
 import 'domain/usecases/get_expedition.dart';
 import 'domain/usecases/list_expeditions.dart';
@@ -38,10 +40,15 @@ void main() {
 
   final loadRegion = LoadRoverRegion(roverRepository);
   final saveExpedition = SaveExpedition(expeditionRepository);
+  const calculateBudget = CalculateMissionBudget();
 
   runApp(
     MultiProvider(
       providers: [
+        Provider<CalculateMissionBudget>.value(value: calculateBudget),
+        Provider<CompareExpeditions>.value(
+          value: const CompareExpeditions(budget: calculateBudget),
+        ),
         Provider<LoadRoverRegion>.value(value: loadRegion),
         Provider<SaveExpedition>.value(value: saveExpedition),
         Provider<GetExpedition>.value(
