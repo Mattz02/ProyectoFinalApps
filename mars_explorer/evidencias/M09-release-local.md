@@ -49,6 +49,29 @@ inactividad de la UI; es un **límite superior** de mapa observable, no
 una medición al primer gesto. `ActivityManager TotalTime` por separado
 fue 1118, 1027, 974, 1068 y 1060 ms; tampoco mide mapa interactivo.
 
+Medición refinada en el mismo release y AVD, sin red:
+`python3 -B scripts/android_startup_probe.py --adb …`. Tras calibrar dos
+estados visibles (mapa y detalle), se compararon muestras deterministas de
+píxeles del framebuffer. En cada arranque en frío se pulsó el primer
+waypoint al detectar el mapa y se esperó a observar el detalle:
+
+| Ensayo | Mapa visible (ms) | Respuesta visible al primer toque (ms desde inicio) |
+|---:|---:|---:|
+| 1 | 2762 | 3616 |
+| 2 | 2608 | 3569 |
+| 3 | 2577 | 3479 |
+| 4 | 2385 | 3073 |
+| 5 | 2753 | 3480 |
+| Mediana | **2608** | **3480** |
+
+Rangos 2385–2762 y 3073–3616 ms. Son límites superiores medidos en el
+host, con el muestreo de framebuffer y la inyección ADB incluidos. La
+primera ejecución de calibración falló porque UIAutomator se invocó
+antes de disponer de una jerarquía; la espera añadida se aplica solo
+a la calibración, no a los cinco arranques cronometrados. Se restauró
+la conectividad anterior. Estos resultados no son timestamps internos
+de Flutter ni una medición en dispositivo físico.
+
 `flutter drive --profile --no-dds --no-pub -d emulator-5554
 --driver=scripts/performance_driver.dart
 --target=integration_test/expedition_performance_test.dart`. La primera
@@ -66,9 +89,10 @@ no GPU física.
 | Editar 200 puntos | 21 | 41,148 | 116,856 | 21 |
 
 El caso de 200 puntos muestra costo también en el hilo de UI, además de
-rasterización lenta. No se declara cumplimiento del objetivo ~3 s ni
-fluidez en hardware físico. La prueba de perfil no es el APK probado para
-la entrega; se reinstaló ese release después.
+rasterización lenta. El mapa se vio en menos de 3 s en esta muestra,
+pero no se afirma un primer gesto verificado dentro de 3 s ni fluidez
+en hardware físico. La prueba de perfil no es el APK probado para la
+entrega; se reinstaló ese release después.
 
 Logs y LCOV en `mars-release-backup/`, directorio local junto a
 `mars_explorer/`; los logs de VM/emulador no deben publicarse sin redactar
