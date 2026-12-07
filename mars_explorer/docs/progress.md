@@ -1,6 +1,41 @@
 # Progreso
 
-## Estado actual — revisión correctiva M05/M06
+## Candidato local y recuperación M07–M09 — 7 dic. 2026 UTC
+
+- **`READY_FOR_REVIEW` local para F10; M08/M09 no `DONE`.** Rama
+  `feat/m07-mission-budget`, base integrada `2d626df`. Correcciones
+  `f3d1cfa`, app `52a028d`. Se recuperó la preparación desde el checkout
+  original sin modificar ese checkout, su rama, stash ni historial.
+- **Respaldo antes de cambios:** verificación SHA-256 del release P0 como
+  `mars-release-backup/MarsExplorer-P0-2d626df-release.apk`. Candidato M07
+  y manifiestos de hashes en ese mismo directorio persistente. No publicado.
+- **Recuperado:** cuatro parches comprobados y aplicados, incluido CI raíz;
+  parche AC15 byte a byte y RED real (fallo de compilación antes del caso
+  de uso). AC16 tuvo RED inicial y GREEN. F10: simulador, comparador, pruebas
+  de interacción y semántica. F08 conserva retícula. El host denegó editar
+  los perfiles; se verificaron los tres IDs Go y se invocaron explícitamente
+  sin modificar perfiles, permisos ni usar Gemini.
+- **[Evidencia nueva](../evidencias/M09-release-local.md):** 185/185 host,
+  13/13 arquitectura, análisis y formato limpios; 15/15 SQLite Android.
+  LCOV 88,0 % global / 94,6 % dominio. Cuatro hashes válidos en checkout
+  y APK release instalado. Smoke offline completo con AC15/AC16, cinco
+  arranques observados y cuatro cargas profile. TalkBack parcial en AVD:
+  foco visible y servicio activo, sin audio ni recorrido completo. No
+  extrapolar objetivo de rendimiento o accesibilidad a hardware.
+- **[M08 experimento](agent_evaluation.md):** protocolo y alternativa
+  de aislamiento a nivel de herramientas aprobados. Custodia externa
+  confirmada (hash y 30 casos); ambos paquetes públicos idénticos.
+  Liveness de tres modelos en host habitual, canario de wrapper sin
+  red/procesos, y configuración desechable verificados. Instancias de
+  prueba aún no autenticadas; faltan canarios efectivos en entorno final.
+  **No se ha iniciado ningún brazo, no se accedió al holdout.**
+- **Siguientes gates:** autenticación privada del supervisor → canarios
+  finales → ejecutar y sellar sin acceso al holdout. En paralelo: revisión
+  del candidato, CI del nuevo SHA, derechos/licencia, validación física y
+  grabación de presentación según [guion](../evidencias/M09-checklist-defensa.md).
+  No publicar, aprobar ni fusionar automáticamente.
+
+## Histórico — revisión correctiva M05/M06
 
 - **Actualizado:** 2026-12-07 UTC. **Estado del delta: `READY_FOR_REVIEW` local**, no `DONE`. Rama `fix/m05-m06-completion`, base `9e08ab73`, código verificado hasta `62eaabd`. M07 no iniciado.
 - **F04/F05/F07 — AC07/08/09/21:** correcciones locales de fecha de modificación transaccional, bloqueo de edición y salida durante guardado con actualización de lista, continuidad de foco y entrada por teclado, validación en el repositorio contra la región de la instantánea verificada. Sin cambios de dependencia, esquema o datos.

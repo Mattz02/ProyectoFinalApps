@@ -3,26 +3,34 @@
 Proyecto de Programación Asistida de Aplicaciones · Universidad San Francisco de Quito (USFQ).
 Inspirado en el challenge 8 de NASA Space Apps: *Interplanetary Survival Guide: Martian Map*.
 
-Mars Explorer permite explorar los recorridos históricos de Perseverance (Jezero) y Curiosity (Gale / Mount Sharp) a partir de datos científicos de NASA/JPL. El objetivo final incluye planificar y guardar expediciones hipotéticas sin conexión a Internet.
+Mars Explorer permite explorar los recorridos históricos de Perseverance (Jezero) y Curiosity (Gale / Mount Sharp) y planificar, guardar y comparar expediciones hipotéticas sin conexión a Internet.
 
 **Plataforma de entrega:** Android. Se puede desarrollar desde macOS o Linux. La compilación de escritorio Linux se ha verificado en el ciclo M04; el escritorio nativo de macOS y la persistencia de escritorio no se consideran requisitos de entrega.
 
 ## 1. Estado del proyecto y alcance
 
-| Hito | Estado del candidato del PR #3 |
+| Hito | Estado del candidato local (`feat/m07-mission-budget`) |
 |---|---|
 | M00 | Especificación, arquitectura y planificación aprobadas. |
 | M01 | Fundamentos, pruebas de arquitectura y CI integrado. |
 | M02 | Cuatro instantáneas originales NASA/JPL MMGIS, manifiesto y parser verificados localmente. |
 | M03 | Haversine, proyección local reversible y mapa interactivo. |
 | M04 | Explorador de ambos rovers, selección y detalles de puntos, créditos y estados de error. Aprobado localmente por el supervisor. |
-| M05 | Editor de expediciones implementado; correcciones verificadas localmente, pendientes de integración humana. |
-| M06 | CRUD SQLite y smoke offline verificados localmente; pendientes de integración humana. |
-| M07–M09 | Mejoras competitivas, evaluación, seguridad, documentación y entrega. |
+| M05–M06 | Editor y CRUD SQLite integrados por [PR #3](https://github.com/Mattz02/ProyectoFinalApps/pull/3) en `2d626df`. |
+| M07 | Simulación F10 en el editor y comparación de dos rutas guardadas distintas de la misma región. Candidato local, pendiente de revisión y CI. |
+| M08–M09 | Verificaciones y preparación de defensa. [Evaluación experimental](docs/agent_evaluation.md) pendiente de custodia y aislamiento; no hay publicación. |
 
 Consultar [el registro de progreso](docs/progress.md), [el roadmap](docs/roadmap.md) y los PRs para conocer el estado vigente. Los resultados de CI del ciclo M02–M04 deben comprobarse en el PR correspondiente; no se presume que estén aprobados por la existencia de commits locales.
 
-Las instantáneas verificadas contenían 559 segmentos y 708 puntos de Perseverance, y 1.325 segmentos y 1.394 puntos de Curiosity. Son conteos de una instantánea, no cifras en tiempo real. Las distancias se modelan sobre una esfera de radio medio 3389,5 km; no describen pendientes, obstáculos ni seguridad de una ruta. La retícula actual es esquemática; las imágenes georreferenciadas son una mejora condicionada a su validación. La distancia acumulada no verificable de Curiosity se muestra como no disponible. El proyecto no está respaldado por NASA ni es un sistema operativo de navegación.
+Los cuatro archivos originales se acreditan a **NASA/JPL-Caltech · MMGIS**. Sus conteos, fechas y hashes están en el [manifiesto](assets/manifest.json) y la [procedencia](docs/data_provenance.md). Son instantáneas, no datos en vivo. La retícula es esquemática; no se empaqueta un mapa base fotográfico porque no se verificó alineación ni redistribución. La distancia acumulada no verificable de Curiosity se muestra como no disponible. La distancia modelada usa una esfera de radio medio 3389,5 km. Ni la distancia ni el tiempo modelado describen pendientes, obstáculos o la seguridad de una ruta; la app es educativa e independiente de NASA.
+
+### Uso e instalación local
+
+1. En **Explorar**, alterna entre ambos rovers, selecciona puntos de paso y consulta su procedencia. Arrastra, pellizca y restablece el encuadre.
+2. En **Planificar**, añade puntos por mapa o coordenadas, reordena o deshaz cambios. Con dos puntos, abre **Simular presupuesto de misión**. La velocidad, el tiempo y la reserva son supuestos de sesión, no datos históricos ni garantías.
+3. En **Mis expediciones**, consulta, modifica o elimina rutas guardadas. **Comparar expediciones** calcula la diferencia **B − A** con los mismos supuestos y sin un regreso implícito.
+
+El candidato Android `1.0.0+1` requiere API 24 o superior y usa firma de depuración académica. Tras autorización de acceso al binario, verifica su SHA-256 y usa `adb install -r ARCHIVO.apk` en el dispositivo de demostración; `-r` conserva datos de una instalación con firma compatible. Los APK se conservan localmente, incluida la [reserva P0](evidencias/M09-smoke-release-p0.md). No existe enlace público de esta entrega ni se autorizó su redistribución. No se declara una licencia para código o datos sin confirmación del titular.
 
 ## 2. Requisitos de desarrollo
 

@@ -1,5 +1,35 @@
 # Bitácora de IA
 
+## 2026-12-07 UTC — recuperación y F10
+
+- **Mission Control / Sol** recuperó los cuatro parches y el oráculo AC15 del
+  checkout original. `git apply --check` pasó para los cuatro parches; se
+  verificó la igualdad del test con el original y se ejecutó rojo antes del
+  dominio. Arquitecto/Astra propuso comparación con un solo conjunto de supuestos;
+  Planetary Data/`opencode-go/deepseek-v4-pro` verificó el ajuste en píxeles y
+  propuso un oráculo de cartografía; QA/`opencode-go/minimax-m4` invocó
+  `mars-data-testing` y derivó arcos y bordes independientes. Fueron encargos de
+  solo lectura, no brazos del experimento. Optamos por retícula esquemática.
+- **Error real AC16:** Mission Control insertó la acción de comparar dentro
+  de `AlertDialog.actions` en vez de `AppBar.actions`. El widget test no
+  encontró el control y `opencode-go/glm-5.4` señaló el punto exacto en
+  revisión. Se movió a la barra; la regresión usa el acceso real desde la
+  lista y verifica el resultado y la exclusión de otra región.
+- **Error real AC15:** el revisor de seguridad identificó que `0,3 h` al
+  `80 %` de reserva y `0,06 km` a `1 km/h` producía saldo
+  `−1,3877787807814457e−17 h` y un estado incorrecto. Se reprodujo con un
+  test rojo, se estabilizó el cálculo y se añadió un caso cercano que sí
+  excede el límite. Ambos casos pasan en `52a028d`.
+- **Error real de prueba AC04:** el agente comparó objetos `GeoCoordinate`
+  por identidad. El test falló aun ajustando correctamente a `p_1`. Se
+  conservaron el oráculo, ID y tolerancia del punto libre; para el punto
+  ajustado se verifican por separado latitud y longitud exactas.
+- **Verificación:** host 185/185, DTD y hot reload Android por MCP confirmados.
+  Los perfiles históricos siguen intactos: se denegó editar `.opencode/agents`
+  en este worktree. Se comprobaron los modelos Go y se invocaron explícitamente
+  esos especialistas; no se usó Gemini. Falta aprobación humana del código y
+  CI del nuevo SHA. No confundir esta bitácora con el ensayo controlado.
+
 ## M05/M06 — revisión correctiva, 2026-12-07 UTC
 
 El supervisor autorizó este worktree como editable y los commits locales desde `9e08ab73`; excluyó Antigravity, publicación, merge y M07. Mission Control fue el único escritor. Se pidieron análisis de solo lectura, sin cambios de perfiles ni ejecución de MCP en esta sesión:

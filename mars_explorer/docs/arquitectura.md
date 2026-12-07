@@ -1,6 +1,34 @@
-# Arquitectura propuesta — M00
+# Arquitectura de Mars Explorer
 
-Pendiente de aprobación. Hoy `lib/main.dart` contiene el contador y su UI; `test/widget_test.dart` comprueba 0→1. No se ha migrado ni recreado el scaffold. Conservarlo y ejecutar su regresión antes/después del primer cambio aprobado; no añadir un ViewModel al contador para simular progreso.
+## Candidato local M07
+
+`lib/main.dart` ensambla el repositorio de assets, una conexión SQLite
+asíncrona compartida, los casos de uso y los proveedores. `lib/domain/`
+permanece Dart puro; `lib/data/` adapta los JSON y SQLite; `lib/presentation/`
+contiene las pantallas y ViewModels de `ChangeNotifier`. `lib/main.dart`
+es el punto de composición, no una dependencia de las capas.
+
+```text
+Assets NASA/JPL → adaptador GeoJSON ──┐
+                                    ├─→ dominio ← casos de uso ← ViewModel ← vista
+SQLite con transacciones → adaptador ─┘
+main.dart → implementaciones, inyección y MultiProvider
+```
+
+F10 (`52a028d`): `CalculateMissionBudget` recibe un total de ruta en km,
+`CompareExpeditions` usa el cálculo Haversine existente para los dos registros
+guardados y aplica los mismos supuestos. El formulario vive en un
+`MissionBudgetViewModel` de sesión; no persiste, no modifica una expedición,
+no introduce un repositorio y no cambia el esquema SQLite. La pantalla de
+comparación resuelve los IDs a partir de la lista vigente, no usa la
+posición ni el nombre como identidad. El verificador arquitectónico
+(`f3d1cfa`) rechaza imports/exports de SQLite en presentación; es un análisis
+estático de dependencias, no una demostración completa de SOLID.
+
+## Contexto histórico — diseño inicial M00
+
+En M00, `lib/main.dart` contenía el contador y su UI; `test/widget_test.dart`
+comprobaba 0→1. El diseño histórico que sigue precedía a la implementación.
 
 ## Vistas de componentes y dependencias
 

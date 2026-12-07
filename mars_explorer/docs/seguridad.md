@@ -1,4 +1,26 @@
-# Seguridad: hallazgos M00 y controles propuestos
+# Seguridad: controles y revisión acotada
+
+## Candidato `52a028d` — revisión local 7 dic. 2026
+
+- El delta de M07 no cambia dependencias, `pubspec.lock`, Android, snapshots
+  ni SQLite. `aapt dump badging` sobre el release final, no el manifiesto
+  debug, solo declara el permiso interno de receptor dinámico;
+  **no** solicita `INTERNET` ni ubicación. `apksigner verify` pasó con firma
+  académica de depuración; no es una firma de producción.
+- El revisor independiente señaló igualdad decimal mal clasificada, falta
+  de distinción entre error y lista vacía y parseo de entradas largas.
+  `52a028d` corrige los tres puntos; el caso decimal se reprodujo antes y
+  después, con un exceso real cercano como control. Supuestos finitos,
+  acotados y solo de sesión; no se guardan ni transmiten.
+- `f3d1cfa` verifica rutas rastreadas y SHA-256 sin descarga en CI. Los
+  cuatro originales y el manifiesto coinciden dentro del APK. Los
+  resultados de CI anteriores no certifican este SHA. Las condiciones de
+  publicación de datos y APK siguen pendientes.
+- Este es un control dirigido, no una auditoría completa de advisories o
+  seguridad de OpenCode. Un worktree no es un sandbox; no se ampliaron
+  permisos ni se copió material de custodia. [Gate experimental](agent_evaluation.md).
+
+## Historial M00
 
 No constituye una auditoría de implementación. Activos: integridad de expediciones, datos/CRS/procedencia, entorno del desarrollador, CI y APK. Fronteras: fuente externa → staging → asset; input → dominio → SQLite; agente/MCP → workspace; PR → CI → release.
 

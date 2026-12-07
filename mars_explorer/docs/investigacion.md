@@ -1,5 +1,27 @@
 # Geometría planetaria y mapa del Explorador — M03
 
+## Extensión aplicada M07: presupuesto y comparación
+
+- Un solo recorrido Haversine alimenta la distancia de cada ruta. El
+  simulador divide su total no redondeado por la velocidad, aplica la
+  fracción de reserva a las horas disponibles y resta la duración. No
+  añade vuelta ni usa una elevación histórica para el trazado hipotético.
+  La comparación usa los mismos supuestos y calcula B menos A antes de
+  formatear. La tolerancia de `4 × ε × max(horas)` neutraliza ruido
+  de punto flotante a la escala de las cantidades, no se basa en el
+  redondeo de pantalla. No es una incertidumbre del modelo físico.
+- Oráculos analíticos: 30 km a 4 km/h = 7,5 h; 10 h con 25 % de reserva
+  dan 7,5 h utilizables. Un arco adicional de 1° da
+  `3389,5 × π / 180` km (≈59,157935), y a 2 km/h un delta de
+  ≈29,578967 h. Son fixtures sintéticos usados en pruebas, no viajes reales.
+- [Factibilidad F08](../evidencias/M07-factibilidad-mapa-base.md): se
+  conserva la retícula porque no se midió el error residual ni se
+  verificó la redistribución de un producto georreferenciado. El test
+  AC04 usa dos objetivos sintéticos y un ajuste geométrico independiente
+  tras rueda, arrastre y redimensión (`1e−6°` para el punto libre;
+  coordenada idéntica de fuente para el waypoint ajustado). Esto no
+  valida alineación de ráster.
+
 El radio **medio volumétrico** de 3 389.5 km viene de la [Mars Fact Sheet, NSSDCA/NASA](https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html), fila *Volumetric mean radius*. No se confunde con el radio ecuatorial de 3 396.2 km ni con el parámetro 3 396 190 m del visor MMGIS. [Procedencia](data_provenance.md) documenta por qué las coordenadas no son WGS84 terrestre.
 
 El dominio aplica Haversine con diferencia mínima de longitud, clamp y formulación estable cerca del antipodal. La proyección equirectangular local aplica `x = R cos(φ₀) Δλ`, `y = R Δφ` en km. Presentación convierte a píxeles con escala uniforme y eje Y invertido; la inversa de `InteractiveViewer` recupera la ubicación tras pan/zoom. El radio de selección es en píxeles de pantalla, independiente del zoom. Se conservan las discontinuidades; la escala y la retícula son del modelo, no del terreno.
