@@ -26,6 +26,9 @@ class ExpeditionEditorPage extends StatefulWidget {
 
 class _ExpeditionEditorPageState extends State<ExpeditionEditorPage> {
   late final TextEditingController _nameController;
+  // Keep the same EditableText (including its IME connection) when the
+  // keyboard changes the available height and the editor becomes scrollable.
+  final _headerKey = GlobalKey();
 
   @override
   void initState() {
@@ -238,6 +241,7 @@ class _ExpeditionEditorPageState extends State<ExpeditionEditorPage> {
         return LayoutBuilder(
           builder: (context, constraints) {
             final header = _EditorHeader(
+              key: _headerKey,
               nameController: _nameController,
               onNameChanged: context.read<ExpeditionEditorViewModel>().setName,
               onRoverSelected: _changeRover,
@@ -245,7 +249,9 @@ class _ExpeditionEditorPageState extends State<ExpeditionEditorPage> {
             final map = _PlanningMap(region: region, onTap: _handleMapTap);
             final route = _RoutePanel(onAddByCoordinates: _addByCoordinates);
 
-            if (constraints.maxWidth >= 720) {
+            final textScale = MediaQuery.textScalerOf(context).scale(1);
+            final shouldScroll = constraints.maxHeight < 600 || textScale > 1.3;
+            if (!shouldScroll && constraints.maxWidth >= 720) {
               return Padding(
                 padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
                 child: Row(
@@ -268,22 +274,25 @@ class _ExpeditionEditorPageState extends State<ExpeditionEditorPage> {
                 ),
               );
             }
-            final textScale = MediaQuery.textScalerOf(context).scale(1);
-            if (constraints.maxHeight < 560 || textScale > 1.3) {
+            if (shouldScroll) {
               // Short viewports or large text (AC21): scroll the whole
               // editor; map and route keep usable heights that grow with the
               // text so the legend and route header never squeeze them out.
               final grow = textScale.clamp(1.0, 2.0);
-              return ListView(
+              // Keep off-screen controls in the focus traversal order.
+              return SingleChildScrollView(
                 key: const ValueKey('editor-scroll'),
                 padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
-                children: [
-                  header,
-                  const SizedBox(height: 8),
-                  SizedBox(height: 300 + 120 * (grow - 1), child: map),
-                  const SizedBox(height: 8),
-                  SizedBox(height: 420 + 220 * (grow - 1), child: route),
-                ],
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    header,
+                    const SizedBox(height: 8),
+                    SizedBox(height: 300 + 120 * (grow - 1), child: map),
+                    const SizedBox(height: 8),
+                    SizedBox(height: 420 + 220 * (grow - 1), child: route),
+                  ],
+                ),
               );
             }
             return Padding(
@@ -309,6 +318,7 @@ const String _marginLabel = '2 km';
 
 class _EditorHeader extends StatelessWidget {
   const _EditorHeader({
+    super.key,
     required this.nameController,
     required this.onNameChanged,
     required this.onRoverSelected,
@@ -925,6 +935,7 @@ class _CoordinateDialog extends StatefulWidget {
 class _CoordinateDialogState extends State<_CoordinateDialog> {
   final _latitude = TextEditingController();
   final _longitude = TextEditingController();
+  final _longitudeFocus = FocusNode();
   String? _latitudeError;
   String? _longitudeError;
 
@@ -932,6 +943,7 @@ class _CoordinateDialogState extends State<_CoordinateDialog> {
   void dispose() {
     _latitude.dispose();
     _longitude.dispose();
+    _longitudeFocus.dispose();
     super.dispose();
   }
 
@@ -969,46 +981,47 @@ class _CoordinateDialogState extends State<_CoordinateDialog> {
       decimal: true,
     );
     return AlertDialog(
+      scrollable: true,
       title: const Text('Añadir punto por coordenadas'),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'Grados decimales: latitud planetocéntrica y longitud positiva al este.',
-              style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: ExplorerTheme.textMuted),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Grados decimales: latitud planetocéntrica y longitud positiva al este.',
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: ExplorerTheme.textMuted),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            key: const ValueKey('coordinate-latitude'),
+            controller: _latitude,
+            keyboardType: keyboard,
+            textInputAction: TextInputAction.next,
+            onEditingComplete: _longitudeFocus.requestFocus,
+            decoration: InputDecoration(
+              labelText: 'Latitud (°)',
+              errorText: _latitudeError,
+              errorMaxLines: 3,
+              border: const OutlineInputBorder(),
             ),
-            const SizedBox(height: 12),
-            TextField(
-              key: const ValueKey('coordinate-latitude'),
-              controller: _latitude,
-              keyboardType: keyboard,
-              textInputAction: TextInputAction.next,
-              decoration: InputDecoration(
-                labelText: 'Latitud (°)',
-                errorText: _latitudeError,
-                errorMaxLines: 3,
-                border: const OutlineInputBorder(),
-              ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            key: const ValueKey('coordinate-longitude'),
+            controller: _longitude,
+            focusNode: _longitudeFocus,
+            keyboardType: keyboard,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _submit(),
+            decoration: InputDecoration(
+              labelText: 'Longitud este (°)',
+              errorText: _longitudeError,
+              errorMaxLines: 3,
+              border: const OutlineInputBorder(),
             ),
-            const SizedBox(height: 12),
-            TextField(
-              key: const ValueKey('coordinate-longitude'),
-              controller: _longitude,
-              keyboardType: keyboard,
-              textInputAction: TextInputAction.done,
-              onSubmitted: (_) => _submit(),
-              decoration: InputDecoration(
-                labelText: 'Longitud este (°)',
-                errorText: _longitudeError,
-                errorMaxLines: 3,
-                border: const OutlineInputBorder(),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
       actions: [
         TextButton(

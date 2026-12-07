@@ -6,6 +6,7 @@ import 'package:explorador_marte/presentation/theme/explorer_theme.dart';
 import 'package:explorador_marte/presentation/viewmodels/expedition_editor_viewmodel.dart';
 import 'package:explorador_marte/presentation/widgets/rover_map.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
@@ -331,9 +332,96 @@ void main() {
   });
 
   group('responsive and text scale (AC21)', () {
+    testWidgets('AC21 coordinate entry works with Tab, Next and Done', (
+      tester,
+    ) async {
+      await pumpPage(tester, size: const Size(360, 640), textScale: 2);
+      tester.view.padding = const FakeViewPadding(top: 24, bottom: 20);
+      await tester.pumpAndSettle();
+      final add = find.byKey(const ValueKey('add-by-coordinates'));
+      final addElement = tester.element(add);
+      bool addHasFocus() =>
+          FocusManager.instance.primaryFocus?.context?.visitAncestorFor(
+            addElement,
+          ) ??
+          false;
+      for (var i = 0; i < 25 && !addHasFocus(); i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+      }
+      expect(addHasFocus(), isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      final latitude = find.byKey(const ValueKey('coordinate-latitude'));
+      final longitude = find.byKey(const ValueKey('coordinate-longitude'));
+      await tester.enterText(latitude, '18,44');
+      tester.view.viewInsets = const FakeViewPadding(bottom: 220);
+      await tester.pumpAndSettle();
+      await tester.testTextInput.receiveAction(TextInputAction.next);
+      await tester.pumpAndSettle();
+      final longitudeInput = tester.widget<EditableText>(
+        find.descendant(of: longitude, matching: find.byType(EditableText)),
+      );
+      expect(longitudeInput.focusNode.hasPrimaryFocus, isTrue);
+      tester.testTextInput.enterText('77,45');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
+      expect(latitude, findsNothing);
+      expect(vm.points.single.coordinate.latitude, 18.44);
+      expect(vm.points.single.coordinate.longitude, 77.45);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('AC21 name retains IME focus and selection through insets', (
+      tester,
+    ) async {
+      await pumpPage(tester, size: const Size(412, 915));
+      final name = find.byKey(const ValueKey('expedition-name'));
+      final editable = find.descendant(
+        of: name,
+        matching: find.byType(EditableText),
+      );
+      await tester.enterText(name, 'Ruta Marte');
+      const selection = TextSelection(baseOffset: 5, extentOffset: 10);
+      tester.testTextInput.updateEditingValue(
+        const TextEditingValue(text: 'Ruta Marte', selection: selection),
+      );
+      await tester.pumpAndSettle();
+      final before = tester.widget<EditableText>(editable);
+      expect(before.focusNode.hasPrimaryFocus, isTrue);
+
+      tester.view.viewInsets = const FakeViewPadding(bottom: 360);
+      await tester.pumpAndSettle();
+      final after = tester.widget<EditableText>(editable);
+      expect(after.focusNode.hasPrimaryFocus, isTrue);
+      expect(after.controller.selection, selection);
+      expect(tester.testTextInput.hasAnyClients, isTrue);
+      tester.testTextInput.updateEditingValue(
+        const TextEditingValue(
+          text: 'Ruta Jezero',
+          selection: TextSelection.collapsed(offset: 11),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(vm.name, 'Ruta Jezero');
+
+      tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<EditableText>(editable).focusNode.hasPrimaryFocus,
+        isTrue,
+      );
+      expect(tester.takeException(), isNull);
+      expect(expRepo.createCalls, 0);
+    });
+
     for (final (size, scale) in [
+      (const Size(360, 640), 1.0),
       (const Size(360, 640), 2.0),
       (const Size(412, 915), 1.0),
+      (const Size(412, 915), 2.0),
     ]) {
       testWidgets('${size.width.toInt()}x${size.height.toInt()} at $scale', (
         tester,
@@ -362,4 +450,16 @@ void main() {
       });
     }
   });
+}
+
+extension on BuildContext {
+  bool visitAncestorFor(Element target) {
+    var found = false;
+    visitAncestorElements((ancestor) {
+      if (ancestor != target) return true;
+      found = true;
+      return false;
+    });
+    return found;
+  }
 }
