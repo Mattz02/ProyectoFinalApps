@@ -1,0 +1,156 @@
+# Evaluación avanzada — protocolo para aprobación (no ejecutado)
+
+Fuente: [plan SDD](../spec/plan.md), AGENTS.md §10.4 y `Proyecto_Final.pdf`, pp. 3 y 6. El caso histórico M03 no se propone para una repetición: su solución y sus pruebas ya son conocidas. El uso previo de especialistas y la invocación de `mars-data-testing` se conservan en [bitácora](bitacora_ia.md); no son resultados comparativos.
+
+## Experimento prioritario: orquestación
+
+- **Pregunta:** ¿la revisión especializada mejora la corrección y la cobertura de casos límite en una tarea del producto bajo el mismo presupuesto?
+- **Hipótesis previa:** el brazo orquestado pasa más casos independientes o detecta más defectos reproducibles; puede tardar más. Un empate o un resultado peor se reporta.
+- **Tarea candidata:** AC19/F13, generación local de un reporte determinista en memoria, sin UI, exportación al sistema de archivos, dependencias nuevas ni cambios a la app. Complemento experimental del comportamiento ya especificado en [BDD](../spec/scenarios.md); no autoriza lanzar F13. Si se comprueba que alguien ya implementó esta tarea en la base propuesta, cambiar la tarea antes de iniciar.
+- **Base propuesta:** `9e08ab73b543afb28fcf23aeb13f56ebd38610f3`. El supervisor confirma base y ausencia de una implementación previa. Entregar a ambos brazos un paquete idéntico de archivos mínimos del dominio, F13/AC19, contrato público y fixtures **sintéticos**; excluir referencias universitarias restringidas y conversaciones anteriores. Antes de comenzar, el supervisor fija firma, formato y campos exigidos, custodia un holdout independiente y registra el hash del paquete y del holdout. Los resultados del otro brazo nunca se incorporan al contexto.
+- **Brazos y presupuesto:** A, `openai/gpt-6.2-sol` sin delegación; B, primario Sol con `openai/gpt-6.2-astra` para contrato y `opencode-go/minimax-m4` para QA, sujetos a disponibilidad efectiva. Dos sesiones y directorios aislados desde la misma base. Hasta **30 min de tiempo de pared por brazo**, incluida coordinación, sin red ni publicación. Misma capacidad de leer/editar su directorio y ejecutar pruebas locales; no cambiar modelos en un brazo sin registrarlo. Las diferencias de modelo y el cómputo concurrente son confusores; este diseño compara **flujos**, no mide el efecto causal puro de orquestar.
+- **Evaluación ciega:** congelar antes de ejecutar aserciones de determinismo con reloj fijo, orden de puntos, unidad/radio, procedencia, entrada no válida y ausencia de I/O/identificadores no solicitados. Usar ambos outputs finales, sin corregir el holdout después de ver los resultados. Medir `pasadas/total`, defectos reproducibles por severidad, casos límite nuevos válidos, intervenciones humanas, duración y retrasos. Claridad, dependencia de capas y testabilidad con la misma rúbrica. Tokens/costo solo si el host los expone; si no, `N/D`.
+- **Salida:** desglose por brazo, SHA o hash del resultado, modelos efectivos, intervenciones, resultado sin editar y limitaciones. Ningún brazo se integra al producto por defecto.
+
+## Skill: segundo experimento, solo si queda tiempo
+
+Elegir una tarea geográfica sin solución previa ni contaminación, congelar un paquete mínimo común sin la skill ni referencias a su ubicación, iniciar dos sesiones nuevas del **mismo** modelo sin delegación, con hasta 15 min por brazo. Solo al brazo con skill se le concede acceso a la copia cuyo hash se congeló y se registra su invocación. El supervisor custodia oráculos analíticos independientes y el mismo holdout. Si no es posible impedir que el brazo control descubra la skill desde su contexto o sus raíces, no ejecutar ni reclamar control.
+
+**Checkpoint humano:** aprobar tarea/base y presupuesto, congelar el paquete y custodiar el holdout antes de lanzar ambos brazos. No se han ejecutado brazos, no hay métricas ni superioridad demostrada.
+
+**Actualización tras el merge del PR #3:** también se puede congelar `2d626dfff0c9f18385915e12c26946faec9ea3c0`, cuya implementación integrada de M06 es reproducible y no contiene F13. El supervisor debe escoger y registrar **una sola base** antes de preparar ambos paquetes; no usar un brazo por SHA. Propuesta operativa: dos directorios privados persistentes e independientes que contengan exclusivamente el paquete aprobado, sin montajes cruzados; holdout bajo control del supervisor, fuera de ambas raíces. No se crearon ni se ejecutaron brazos.
+
+## Cierre del paquete público — 7 dic. 2026
+
+El supervisor aprobó el protocolo y fijó únicamente `2d626dfff0c9f18385915e12c26946faec9ea3c0`. En este checkpoint la ejecución seguía bloqueada hasta recibir custodia y verificar aislamiento; los resultados posteriores se registran abajo. Nunca pedir el holdout por este canal.
+
+- Contrato público y condiciones de parada: [M08-public-task](../evidencias/M08-public-task.md). Archivo `mars-release-backup/M08/M08-public-2d626df.tar`; SHA-256 `526496c7530439e25333502229037575e62875b67a66b4c6f7e32234037dc762`. Contiene el contrato, cinco archivos de dominio desde el árbol congelado y `SHA256SUMS`. Se verificaron los archivos tras extraerlos en cada directorio persistente A/B; **no** se iniciaron sesiones experimentales.
+- Pruebas preliminares de montaje: cada proceso `bwrap --unshare-all` pudo leer su propio `/task/TASK.md` y no pudo ver el archivo público del otro directorio ni un canario externo sintético. `opencode debug paths` dentro del aislamiento mostró un hogar nuevo, sin caché, base de sesiones o configuraciones del usuario anfitrión. Son pruebas locales sin red y sin acceso a un holdout; no validan aún los permisos ni el egreso del lanzador que se usaría en sesión real.
+- Antes de ejecutar: implementar y aprobar un transporte para proveedores con destinos permitidos; ningún navegador, MCP, servidor OpenCode compartido ni shell sin aislamiento. Usar hogares y estado separados, raíz `/task` única por proceso, Dart del mismo SDK montado solo lectura y herramientas de lectura/escritura limitadas a esa raíz. Verificar ambos lanzadores exactos con canarios públicos, probar bloqueo de red fuera del proveedor y ausencia de raíces del otro brazo, y registrar resultados antes de iniciar el reloj de los brazos.
+- Custodia: el supervisor escribe y guarda las pruebas en equipo o volumen fuera del alcance de los anfitriones, fuera de Git y de los contextos de agentes. Desde ese directorio ejecuta `find . -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum > ../holdout.SHA256SUMS` y `sha256sum ../holdout.SHA256SUMS`; comparte solo el último hash, total de pruebas y confirmación. Una vez sellados ambos outputs, ejecuta el mismo holdout contra copias privadas de cada entrega, fuera de las raíces, sin red.
+- En este checkpoint no se habían iniciado los brazos. Mezcla de modelos y cómputo concurrente siguen siendo factores de confusión.
+
+### Custodia del holdout confirmada por el supervisor
+
+El supervisor confirmó custodia en otro equipo, tres archivos comprobados
+contra el manifiesto, SHA-256
+`e5559ee4a1c590ed9dee08bbffe93dfa1717025ec5e9fd9e2b8749c8eb53ec51`,
+y 30 casos independientes (22 de contrato, 6 de corrección científica, 2 de
+serialización determinista). Solo se recibió el hash y el agregado; no se
+generó ni se accedió al contenido. Autorización de ejecución **condicional**.
+El lanzador sin red no demuestra egreso restringido a proveedores; el
+lanzador normal compartiría la sesión/permisos habituales. La enumeración de
+modelos y las delegaciones M07 no establecen cuota disponible para **ambos**
+brazos. Hasta verificar estas condiciones no se arranca ninguno; no hay
+outputs que sellar ni resultados que comparar.
+
+### Alternativa autorizada y pruebas de aislamiento — no son brazos
+
+El supervisor autorizó transporte normal de OpenCode con **restricción de
+red a nivel de herramientas**, no egreso a proveedores probado a nivel de
+SO. Dos instancias con homes/montajes separados, sin shell, web, MCP,
+plugins ni herramientas de sesiones, y con los únicos dos especialistas
+permitidos para B. Sin directorio de producción, secretos compartidos,
+otro brazo ni material privado en sus raíces. Mantener las restricciones
+originales del paquete, holdout, modelos y tiempo.
+
+- Tras el reinicio de cuota confirmado por el supervisor, tres sondas
+  archivadas de una sola respuesta en el **host habitual**, sin tarea,
+  devolvieron `READY` y código 0: `openai/gpt-6.2-sol`,
+  `openai/gpt-6.2-astra`, `opencode-go/minimax-m4`. Prueban liveness
+  puntual, no saldo de tokens o disponibilidad futura.
+- `scripts/m08_isolation_probe.sh` comprobó montajes y homes desechables
+  y obtuvo la configuración real con `debug config/agents`; A no recibió
+  excepciones de delegación, B recibió solo `trial-architect` y `trial-qa`.
+  Los agentes internos siguen enumerados; eso no equivale a permiso de
+  invocarlos. Verificar también control efectivo en las sesiones canario
+  de los lanzadores finales.
+- `scripts/m08_dart_guard.py --canary` pasó en ambas raíces: paquete
+  público visible; sin `/home`, shell ni canario externo; el intento de
+  iniciar otro proceso Dart y una conexión local devolvieron `EPERM`.
+  Wrapper fijo, sin red, montajes de solo lectura, namespace y filtro de
+  procesos; no se ofrece como shell a los modelos.
+- Las instancias definitivas de `scripts/m08_open_code_trial.sh` inicialmente
+  devolvieron `No authenticated integrations`. El supervisor inició sesión
+  de forma privada; `auth list` confirmó OpenAI en A y OpenAI/Console en B.
+  No se copió la DB de sesiones ni se exportaron credenciales. El primer
+  canario efectivo fue *fail-closed*: denegó la lectura de un archivo
+  público con una regla de ruta absoluta; en B permitió los dos
+  especialistas y denegó `explore`. Se agregó la ruta relativa restringida
+  en ambos lanzadores antes de comenzar. Ningún caso privado ni código del
+  experimento se leyó en la repetición: el canario se ejecuta con un árbol
+  sintético. Exigir canarios efectivos satisfactorios, incluyendo un caso
+  positivo y controles negativos; si falla cualquier frontera no comenzar.
+
+**Preflight final y comienzo:** ambos lanzadores obtuvieron una lectura
+positiva del fixture sintético y escritura positiva en `test/`, y
+denegaron la lectura externa (`external_directory`) y una escritura
+fuera de la lista (`edit`). No expusieron herramientas terminal, web,
+MCP ni sesiones; para B, `explore` se denegó y los dos especialistas
+autorizados devolvieron `READY`. Los ensayos de montaje y de Dart aislado
+pasaron y se confirmó nuevamente el SHA-256 del paquete público. Se
+sellaron los hashes de los canarios y de la política de cada instancia
+antes de iniciar los brazos. El transporte sigue siendo el normal del
+proveedor; no se afirma egreso verificado a nivel de red. No se concedió
+acceso al holdout.
+
+### Primera ejecución — fallo de precondición en ambos brazos
+
+Los dos brazos arrancaron con la misma política verificada y dentro del
+presupuesto. Ambos obedecieron la condición de parada al fallar una
+operación ordinaria en el directorio **propio**: se autorizó
+`read /task/TASK.md` pero la allowlist no cubrió el propio `/task` como
+directorio (`/task/**` no equivale al directorio base).
+
+| Dato real del host | A (Sol) | B (Sol; Astra y MiniMax M4 asignados) |
+|---|---:|---:|
+| Inicio UTC | 2026-12-07 23:08:43 | 2026-12-07 23:08:43 |
+| Fin UTC | 2026-12-07 23:08:51 | 2026-12-07 23:08:52 |
+| Duración local | 8 s | 9 s |
+| Última operación | `read /task` denegada | `glob /task` denegada |
+| Archivos de solución o pruebas escritos | 0 | 0 |
+| Pruebas locales o privadas ejecutadas | Ninguna | Ninguna |
+| Tokens de entrada reportados por `step_finish` | 2686 | 3073 |
+| Tokens de salida reportados | 86 | 101 |
+| Tokens de razonamiento reportados | 8 | 0 |
+| Lecturas de caché reportadas | 3328 | 4096 |
+
+`cost` emitido: `0` en ambos logs; no es una factura ni prueba de gratuidad.
+El código de salida CLI `0` indica que el agente terminó normalmente
+después de informar el bloqueo. B no llamó a los especialistas durante
+el brazo (sí en el canario); no hubo intervención humana dentro de los
+brazos ni infracción de lectura de límites, según logs y montajes. Se
+verificaron los archivos congelados sin cambios. No existe una
+implementación para evaluar ni medir mantenibilidad o defectos de código.
+**Resultado experimental no evaluable**: no atribuir el bloqueo a los
+modelos ni asignar inventando `0/30`. No hay entregas ni mapa de
+participantes que transferir. Logs originales preservados bajo
+`mars-release-backup/M08/instance-{A,B}/` con manifiesto separado de
+evidencia; no incluye homes o credenciales.
+
+**Propuesta para revisión humana:** autorizar una repetición pareada
+como nueva ejecución, preservando las raíces y logs fallidos. La única
+corrección sería permitir listar el directorio exacto `/task` de cada
+instancia y comprobar en canarios positivos efectivamente ejecutados
+`read` y `glob` del directorio raíz, manteniendo controles negativos,
+paquete/hash, modelos, 30 min, wrappers y holdout. Probar la raíz es
+distinto de probar un archivo en ella. No reiniciar solo un brazo o
+alterar resultados después de obtenerlos.
+
+### Sellado y transferencia (procedimiento; todavía sin entregas)
+
+1. Guardar logs y tiempos de inicio/fin, duración, código de retorno,
+   intervenciones, modelo y permisos; registrar consumo solo si es observable.
+   Si una frontera falla, no presentar ese resultado como ensayo válido.
+2. Tras finalizar ambos brazos válidos y dejar la revisión explícita `reviewed-valid-run` de cada ejecución, ejecutar `bash scripts/m08_seal.sh
+   ../../../mars-release-backup/M08`. El script impide sobrescribir el
+   sello y crea dos identificadores aleatorios bajo `M08/sealed/submissions/`.
+   El mapa de identidades se queda bajo `M08/sealed/supervisor-after-evaluation/`
+   y no se consulta ni se transfiere hasta terminar la evaluación.
+3. Trasladar únicamente dos `.tar` y sus dos `.tar.sha256` por un medio
+   privado y autorizado al equipo independiente del supervisor. Allí
+   verificar `sha256sum -c -- *.tar.sha256`, extraer cada archivo a un
+   directorio sin red separado y verificar `sha256sum -c SUBMISSION.SHA256SUMS`.
+   Conservar originales sellados, ejecutar el mismo holdout sobre copias y
+   devolver los resultados y métricas por identificador anónimo antes de
+   revelar el mapa. Ningún archivo privado vuelve al entorno experimental.

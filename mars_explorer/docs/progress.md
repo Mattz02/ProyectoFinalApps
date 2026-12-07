@@ -23,14 +23,14 @@
   foco visible y servicio activo, sin audio ni recorrido completo. No
   extrapolar objetivo de rendimiento o accesibilidad a hardware.
 - **[M08 experimento](agent_evaluation.md):** protocolo y alternativa
-  de aislamiento a nivel de herramientas aprobados. Custodia externa
-  confirmada (hash y 30 casos); ambos paquetes públicos idénticos.
-  Liveness de tres modelos en host habitual, canario de wrapper sin
-  red/procesos, y configuración desechable verificados. Instancias de
-  prueba aún no autenticadas; faltan canarios efectivos en entorno final.
-  **No se ha iniciado ningún brazo, no se accedió al holdout.**
-- **Siguientes gates:** autenticación privada del supervisor → canarios
-  finales → ejecutar y sellar sin acceso al holdout. En paralelo: revisión
+  aprobados. Custodia externa del holdout (hash y 30 casos), paquetes
+  idénticos, instancias autenticadas y canarios efectivos aprobados.
+  Ambos brazos iniciaron y se detuvieron por denegación al listar su
+  raíz propia `/task` (8 s y 9 s), sin implementar ni ejecutar tests.
+  Conservados logs y métricas observables. No se accedió al holdout ni
+  hay archivos de solución que sellar.
+- **Siguientes gates:** autorizar repetición pareada corrigiendo el
+  permiso exacto de listado y verificándolo antes del arranque. En paralelo: revisión
   del candidato, CI del nuevo SHA, derechos/licencia, validación física y
   grabación de presentación según [guion](../evidencias/M09-checklist-defensa.md).
   No publicar, aprobar ni fusionar automáticamente.

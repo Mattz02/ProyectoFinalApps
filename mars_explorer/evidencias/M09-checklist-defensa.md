@@ -9,7 +9,7 @@ Fuente: `Proyecto_Final.pdf`, pp. 2–7. Los pesos no son una nota pronosticada.
 | Proceso | 20 | Propuesta, SDD/BDD, PR #1–#3 integrados; test RED recuperado intacto y bitácora de errores reales | Revisión humana y CI de M07; confirmar modalidad con docente |
 | Producto/arquitectura | 20 | Explorador de dos rovers, retícula, editor, CRUD SQLite y F10 (simular y comparar); [arquitectura](../docs/arquitectura.md) | No F08, F09 ni F11–F16 |
 | Calidad/automatización | 15 | Formato y análisis limpios; 185/185 host, 13/13 arquitectura, 15/15 SQLite Android; LCOV 88,0 % global, 94,6 % dominio | CI nuevo y cualquier validación en dispositivo físico |
-| Agentes/interoperabilidad | 15 | MCP y hot reload reales, skill invocada y especialistas con contratos y roles separados | [Ensayo](../docs/agent_evaluation.md) no iniciado: custodia recibida, falta aislar egreso/herramientas y verificar cuota |
+| Agentes/interoperabilidad | 15 | MCP y hot reload reales, skill invocada y especialistas con contratos y roles separados | [Ensayo](../docs/agent_evaluation.md) iniciado pero no evaluable: ambos brazos obedecieron la parada por denegación al listar `/task`; sin soluciones ni holdout ejecutado |
 | Seguridad | 10 | Validación, sin nuevo permiso sensible o de red en release, cuatro hashes, revisión dirigida y APK verificado | Dictamen de redistribución, revisión externa y advisories completos |
 | Investigación | 10 | [CRS, geometría, oráculos y límites](../docs/investigacion.md), cálculo F10, decisión sobre F08 | No extrapolar estos modelos a terreno o seguridad operativa |
 | Documentación/defensa | 10 | README, retrospectiva, trazabilidad, guion, APK candidato y respaldo P0 locales | Revisión final, grabación/reproducción humana, derechos, tag/release autorizado |
