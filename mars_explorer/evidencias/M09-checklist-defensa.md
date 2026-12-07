@@ -55,6 +55,27 @@ ver una jerarquía con mapa, con latencia de sondeo; no mide el primer
 frame o el primer gesto. ¿Por qué no se afirma un ganador experimental?
 Custodia no equivale a ejecución ni a evaluación ciega.
 
+**Preguntas de verificación para practicar:**
+
+- **¿Qué impide que se guarde media ruta?** La actualización de cabecera
+  y reemplazo de puntos se hacen en una transacción SQLite. Una prueba
+  fuerza un fallo en un punto intermedio y comprueba el estado anterior;
+  otra comprueba integridad referencial y cascada.
+- **¿Cómo eliges una coordenada al hacer zoom?** Se invierte la matriz de
+  cámara y luego el ajuste, la inversión de Y y la proyección local. Si
+  hay un waypoint dentro del radio en pantalla, se copia la coordenada
+  exacta de la fuente. El punto añadido sigue siendo hipotético.
+- **¿Cómo sabes que los JSON del APK son los mismos?** Se extraen del ZIP
+  y se verifican tamaño y SHA-256 contra el manifiesto versionado. La
+  compilación no depende de volver a descargar esos archivos.
+- **¿Por qué la comparación muestra un número negativo?** La referencia
+  es B menos A. Un signo negativo describe menor duración o distancia
+  según el modelo, no un riesgo.
+- **¿Por qué repetir el ensayo con una política corregida?** La primera
+  política rechazó operaciones públicas necesarias. Se guarda ese fallo
+  por separado, se verifican las cuatro identidades con fixtures y no se
+  deduce corrección del código a partir del éxito del lanzador.
+
 ## Borrador histórico — PR #3 antes de integrarse
 
 Fuente local: `Proyecto_Final.pdf`, pp. 2–7; pesos propuestos, no predicción de calificación. Corte: 7 dic. 2026, base de producto revisada `9e08ab73`, PR #3 abierto. No describir un borrador ni una prueba histórica como una entrega final.
