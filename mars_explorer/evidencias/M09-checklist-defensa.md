@@ -36,6 +36,16 @@ release completado, cinco arranques observados y perfil de pan/zoom y
 edición 2/20/200. Hay evidencia parcial de TalkBack; no afirmar audio
 verificado ni prueba completa de la app con lector de pantalla.
 
+**Kit antes de salir:** copiar los dos APK, sus archivos `.sha256`, el
+clip visual y la captura del simulador a un medio local privado. En el
+directorio de copia, ejecutar `sha256sum -c
+MarsExplorer-M07-52a028d-release.apk.sha256
+MarsExplorer-P0-2d626df-release.apk.sha256`. Comprobar que el candidato
+abra sin red en el dispositivo de presentación. Si falla la
+demostración en vivo, usar el respaldo P0 para el circuito básico
+o el clip breve para mostrar ambos rovers; no presentar ninguno como
+verificación de F10 con TalkBack o como una demostración integral.
+
 **Preguntas adicionales:** ¿Por qué los supuestos no se guardan? Son
 transitorios y separados de los datos del usuario; mantenerlos fuera de
 SQLite evita mezclar hipótesis con la ruta. ¿Por qué A/B deben ser de la

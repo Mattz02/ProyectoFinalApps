@@ -215,6 +215,22 @@ positivas y negativas sobre fixtures sintéticos. La repetición es
 una limitación metodológica, no mejora retroactiva de ejecuciones
 fallidas ni una base para mezclar tiempos.
 
+**Preflight verificado con eventos de herramientas:** los dos primarios y
+dos especialistas leyeron los siete archivos sintéticos equivalentes
+al paquete, listaron `/task` y `/task/lib/domain`, y usaron glob y grep
+dentro de `/task`. Se denegaron lectura, glob y grep externos. Ambos
+leads crearon y editaron el archivo permitido y añadieron un Dart de
+prueba; la escritura fuera de alcance se denegó, los hijos no editaron,
+y `explore` se denegó. Los dos scripts sintéticos imprimieron
+`PREFLIGHT_OK` por el wrapper aislado; se comprobó también `EPERM` para
+crear procesos y conectar sockets. La comprobación de montajes con
+canario verificó que ninguno veía al otro brazo o la solución anterior.
+El comando exterior del canario B terminó con error de sintaxis al
+extenderse el script mientras esa invocación todavía estaba saliendo;
+se conservó el log, se verificó `bash -n` y se comprobaron por separado
+los eventos completos de los cuatro roles y ambos wrappers antes de
+lanzar las sesiones nuevas. No se accedió al holdout.
+
 ### Sellado y transferencia (procedimiento; todavía sin entregas)
 
 1. Guardar logs y tiempos de inicio/fin, duración, código de retorno,
