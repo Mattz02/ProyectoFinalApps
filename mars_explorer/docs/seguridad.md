@@ -19,6 +19,9 @@
 - Este es un control dirigido, no una auditoría completa de advisories o
   seguridad de OpenCode. Un worktree no es un sandbox; no se ampliaron
   permisos ni se copió material de custodia. [Gate experimental](agent_evaluation.md).
+- `flutter pub outdated --show-all --json` inspeccionó 55 paquetes
+  resueltos y mostró 5 con última versión diferente. Se preservaron
+  `pubspec.yaml` y el lockfile. Esto no certifica ausencia de advisories.
 
 ## Historial M00
 
