@@ -22,6 +22,12 @@
 - `flutter pub outdated --show-all --json` inspeccionó 55 paquetes
   resueltos y mostró 5 con última versión diferente. Se preservaron
   `pubspec.yaml` y el lockfile. Esto no certifica ausencia de advisories.
+- En el preflight de entrega se revisaron los nombres de archivo de
+  la historia añadida a `2d626df` y el texto añadido en el diff final
+  contra firmas comunes de credenciales. No se detectaron rutas de
+  credenciales, APK, archivos sellados o bases de sesión ni coincidencias
+  en ese escaneo limitado. No acredita todo el historial ni sustituye la
+  protección de secretos del repositorio.
 
 ## Historial M00
 

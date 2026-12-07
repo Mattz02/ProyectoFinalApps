@@ -9,10 +9,21 @@ Fuente: `Proyecto_Final.pdf`, pp. 2–7. Los pesos no son una nota pronosticada.
 | Proceso | 20 | Propuesta, SDD/BDD, PR #1–#3 integrados; test RED recuperado intacto y bitácora de errores reales | Revisión humana y CI de M07; confirmar modalidad con docente |
 | Producto/arquitectura | 20 | Explorador de dos rovers, retícula, editor, CRUD SQLite y F10 (simular y comparar); [arquitectura](../docs/arquitectura.md) | No F08, F09 ni F11–F16 |
 | Calidad/automatización | 15 | Formato y análisis limpios; 185/185 host, 13/13 arquitectura, 15/15 SQLite Android; LCOV 88,0 % global, 94,6 % dominio | CI nuevo y cualquier validación en dispositivo físico |
-| Agentes/interoperabilidad | 15 | MCP y hot reload reales, skill invocada y especialistas con contratos y roles separados | [Ensayo](../docs/agent_evaluation.md) no evaluable: primer intento bloqueado por listado; repetición con una sola implementación por bloqueo del manifiesto público en B. Holdout no ejecutado. |
+| Agentes/interoperabilidad | 15 | MCP y hot reload reales, skill invocada, especialistas, control humano y última corrida pareada con dos entregas selladas verificadas | [Evaluación ciega](../docs/agent_evaluation.md) pendiente; no declarar ganador ni mejora del skill solo por invocarlo |
 | Seguridad | 10 | Validación, sin nuevo permiso sensible o de red en release, cuatro hashes, revisión dirigida y APK verificado | Dictamen de redistribución, revisión externa y advisories completos |
 | Investigación | 10 | [CRS, geometría, oráculos y límites](../docs/investigacion.md), cálculo F10, decisión sobre F08 | No extrapolar estos modelos a terreno o seguridad operativa |
 | Documentación/defensa | 10 | README, retrospectiva, trazabilidad, guion, APK candidato y respaldo P0 locales | Revisión final, grabación/reproducción humana, derechos, tag/release autorizado |
+
+**Obligatorios que todavía requieren acción:** revisión independiente del
+PR y CI verde de la cabecera; confirmar acceso docente, modalidad y
+evidencia individual de commits/PR/revisiones; licencia y créditos con
+términos aprobados; publicación autorizada de `v1.0` con artefacto;
+demo y defensa individual con plan B completo. El PDF pide **un** bloque
+avanzado, no todos. La orquestación ya generó dos entregas; su
+comparación requiere puntuación ciega. Si se presenta evaluación y control
+humano como alternativa (p. 3), mostrar la autorización previa, las
+paradas por permisos, métricas y esquema de evaluación; confirmar su
+aceptación con el docente. MCP es un requisito independiente del bloque.
 
 ### Presentación en español (8 diapositivas)
 
@@ -102,6 +113,15 @@ El PDF exige al menos tres errores reales del agente. Candidatos documentados en
 Preguntas de defensa: **¿Por qué no WGS84?** Los ejes y datum se contrastan con metadatos marcianos. **¿Por qué Haversine no mide transitabilidad?** Es una distancia de arco esférico entre dos coordenadas; no incorpora topografía ni obstáculos. **¿Quién abre SQLite?** El adaptador de datos compuesto en `main.dart`; la vista llama al ViewModel, no al motor. **¿Cómo se demuestra atomicidad?** Con fallo inducido durante una escritura y verificación del estado anterior, además de cierre/reapertura y FK/cascada. **¿MCP demuestra pruebas?** No: el análisis dirigido prueba una invocación real; los resultados de ejecución y CI se verifican aparte.
 
 **Plan B:** grabar localmente exactamente el flujo que haya pasado, mostrar SHA/fecha/dispositivo y el arranque sin red, ocultar claves y notificaciones, guardar copia de video sin publicar el APK, reproducirla de principio a fin antes de la presentación. Llevar también el LCOV, el log de CI y capturas verificadas para una defensa sin internet.
+
+Para el video completo, instalar y comprobar el APK candidato en el
+dispositivo de defensa, desactivar datos/Wi‑Fi y notificaciones, iniciar
+grabación con OBS en el escritorio o el grabador del dispositivo y seguir
+los cuatro pasos del guion con narración. Guardar MP4 fuera del repositorio
+y copiarlo a un segundo medio. Reproducir de principio a fin, incluyendo
+audio, sin red en el portátil que se usará para presentar. El clip breve
+disponible muestra ambos rovers y el editor, pero no reemplaza esa
+grabación completa.
 
 ## NFR06 — procedimiento pendiente en Android
 

@@ -18,7 +18,7 @@ Mars Explorer permite explorar los recorridos históricos de Perseverance (Jezer
 | M04 | Explorador de ambos rovers, selección y detalles de puntos, créditos y estados de error. Aprobado localmente por el supervisor. |
 | M05–M06 | Editor y CRUD SQLite integrados por [PR #3](https://github.com/Mattz02/ProyectoFinalApps/pull/3) en `2d626df`. |
 | M07 | Simulación F10 en el editor y comparación de dos rutas guardadas distintas de la misma región. Candidato local, pendiente de revisión y CI. |
-| M08–M09 | Verificaciones y defensa. [Evaluación experimental](docs/agent_evaluation.md) intentada, sin resultados comparables: se obtuvo una sola implementación. No hay publicación. |
+| M08–M09 | Verificaciones y defensa. El par final del [experimento](docs/agent_evaluation.md) está sellado; falta la evaluación ciega del supervisor. No hay publicación. |
 
 Consultar [el registro de progreso](docs/progress.md), [el roadmap](docs/roadmap.md) y los PRs para conocer el estado vigente. Los resultados de CI del ciclo M02–M04 deben comprobarse en el PR correspondiente; no se presume que estén aprobados por la existencia de commits locales.
 
@@ -31,6 +31,10 @@ Los cuatro archivos originales se acreditan a **NASA/JPL-Caltech · MMGIS**. Sus
 3. En **Mis expediciones**, consulta, modifica o elimina rutas guardadas. **Comparar expediciones** calcula la diferencia **B − A** con los mismos supuestos y sin un regreso implícito.
 
 El candidato Android `1.0.0+1` requiere API 24 o superior y usa firma de depuración académica. Tras autorización de acceso al binario, verifica su SHA-256 y usa `adb install -r ARCHIVO.apk` en el dispositivo de demostración; `-r` conserva datos de una instalación con firma compatible. Los APK se conservan localmente, incluida la [reserva P0](evidencias/M09-smoke-release-p0.md). No existe enlace público de esta entrega ni se autorizó su redistribución. No se declara una licencia para código o datos sin confirmación del titular.
+
+![Simulador de presupuesto de misión ejecutado en Android](evidencias/M09-presupuesto.png)
+
+Captura del APK candidato en el emulador Android. Consulta el [guion de defensa](evidencias/M09-checklist-defensa.md), las [pruebas y hashes del APK](evidencias/M09-release-local.md), la [lista de revisión del PR](docs/cierre_m07.md) y los [créditos](docs/creditos.md). La [propuesta](docs/propuesta.md) y el historial documentan el equipo; la modalidad final y la atribución individual las confirma el supervisor.
 
 ## 2. Requisitos de desarrollo
 

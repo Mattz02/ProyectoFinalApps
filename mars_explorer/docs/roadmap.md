@@ -3,7 +3,8 @@
 La fecha final no se mueve. Los bloques son orden de trabajo, no garantías de
 entrega. M00–M06 figuran como baseline integrado en `2d626df`; M07 agrega
 F10 y deja las demás P1/P2 fuera de alcance. M08 tiene custodia del holdout
-confirmada pero ejecución condicionada al aislamiento; M09 conserva el
+confirmada y la última corrida pareada sellada, pendiente de puntuación
+ciega; M09 conserva el
 APK P0 y prepara el candidato M07 local, sin publicación. Ver [tareas](../spec/tasks.md)
 y [estado verificable](progress.md).
 

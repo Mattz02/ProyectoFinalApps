@@ -231,13 +231,71 @@ se conservó el log, se verificó `bash -n` y se comprobaron por separado
 los eventos completos de los cuatro roles y ambos wrappers antes de
 lanzar las sesiones nuevas. No se accedió al holdout.
 
-### Sellado y transferencia (procedimiento; todavía sin entregas)
+#### Corrida final válida y sellado — 7 dic. 2026
+
+| Ejecución | A: Sol independiente | B: Sol + Astra + MiniMax M4 |
+|---|---|---|
+| Inicio → fin UTC | `23:24:42` → `23:25:33` | `23:24:42` → `23:31:10` |
+| Tiempo de pared, incluido wrapper | 51 s | 388 s |
+| Implementación y prueba pública | Un archivo Dart y un script; wrapper exit 0 | Un archivo Dart y un script; wrapper exit 0 |
+| Delegaciones observadas | 0 | `trial-architect`, `trial-qa`; ambas terminaron antes de que el orquestador editara |
+| Denegaciones, cuota o errores de ejecución observados en los logs | Ninguno | Ninguno |
+| Tokens del primario: entrada / salida / razonamiento / lecturas de caché | 7623 / 2095 / 59 / 10496 | 34623 / 4128 / 13745 / 192000 |
+
+Exportación saneada de los especialistas: `openai/gpt-6.2-astra`
+10341 / 696 / 0 / 12800 y `opencode-go/minimax-m4`
+3988 / 7593 / 18043 / 8300 (mismo orden; conservar contadores
+por rol y no inferir un costo facturado). Los scripts públicos fueron
+aportados por sus respectivos agentes y **no son equivalentes al holdout**.
+Las dos soluciones y los dos manifiestos internos fueron comprobados
+después de extraer los archivos sellados. Los cinco Dart base y el
+contrato público conservan sus hashes. No se integró ninguna
+implementación experimental en producción.
+
+Los cuatro archivos transferibles están exclusivamente en
+`mars-release-backup/M08/rerun-02/sealed/submissions/`:
+
+| Archivo | SHA-256 |
+|---|---|
+| `submission-16a49a1e5cba5d06.tar` | `15a5ef22ade90727be513d2f22ead0ccce86c4a3f965c9e03b95fe9a2e16f4e2` |
+| `submission-6e74d46cb2b526db.tar` | `1c5c5a0cd0f7f48092fb86d753b6e1e6d7f8a6f4edaf6a94ba38154a2cb61c22` |
+
+Transferir los dos `.tar` y sus dos `.tar.sha256` al portátil
+CachyOS por un medio privado. **No** transferir la carpeta padre, los
+logs, el código en cuarentena ni el mapa de identidades. En el portátil:
+
+```bash
+sha256sum -c -- submission-*.tar.sha256
+for archive in submission-*.tar; do
+  dir="${archive%.tar}"
+  mkdir -- "$dir" || exit 1
+  tar -xf "$archive" -C "$dir" || exit 1
+  (cd "$dir" && sha256sum -c SHA256SUMS &&
+    sha256sum -c SUBMISSION.SHA256SUMS) || exit 1
+done
+```
+
+Conservar los `.tar` intactos. Evaluar **copias separadas** sin red con
+Dart 3.13.4 y el mismo holdout custodiado, de 30 casos. Devolver puntajes
+por identificador anónimo y las métricas acordadas sin enviar material
+privado; revelar el mapa únicamente después de cerrar los puntajes.
+Los logs y el manifiesto de evidencia `M08-rerun-02-evidence.sha256`
+permanecen en la máquina experimental. Su SHA-256 es
+`b544581258ea96403250121cfb5c8b1da339d725da85853726c062633aa88223`.
+
+**Pendiente de resultados ciegos.** No hay conclusión sobre corrección
+relativa, defectos ni mantenibilidad. La concurrencia, los diferentes
+modelos y las dos ejecuciones previas incompletas limitan la atribución;
+sus tiempos y consumos no se mezclan con esta corrida.
+
+### Procedimiento de sellado para futuras corridas
 
 1. Guardar logs y tiempos de inicio/fin, duración, código de retorno,
    intervenciones, modelo y permisos; registrar consumo solo si es observable.
    Si una frontera falla, no presentar ese resultado como ensayo válido.
-2. Tras finalizar ambos brazos válidos y dejar la revisión explícita `reviewed-valid-run` de cada ejecución, ejecutar `bash scripts/m08_seal.sh
-   ../../../mars-release-backup/M08`. El script impide sobrescribir el
+2. Tras finalizar ambos brazos válidos y dejar la revisión explícita
+   `reviewed-valid-run` de cada ejecución, invocar `scripts/m08_seal.sh`
+   con la raíz de esa corrida. El script impide sobrescribir el
    sello y crea dos identificadores aleatorios bajo `M08/sealed/submissions/`.
    El mapa de identidades se queda bajo `M08/sealed/supervisor-after-evaluation/`
    y no se consulta ni se transfiere hasta terminar la evaluación.

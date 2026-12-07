@@ -28,12 +28,16 @@
   Primera ejecución: ambos se detuvieron al listar `/task` (8 s y 9 s).
   Repetición autorizada: A produjo código y su smoke público pasó (73 s);
   B delegó a los dos especialistas pero paró al denegarse a QA la lectura
-  del manifiesto público `SHA256SUMS` (188 s). No hay comparación válida
-  ni entregas ciegas. Se conservan métricas, logs y la solución única en
-  cuarentena; no se accedió al holdout.
-- **Siguientes gates:** si se autoriza otra repetición, verificar lectura
-  de todos los archivos públicos por cada rol, no solo `TASK.md`. En paralelo: revisión
-  del candidato, CI del nuevo SHA, derechos/licencia, validación física y
+  del manifiesto público `SHA256SUMS` (188 s); esa primera solución
+  queda en cuarentena. En la corrida posterior `rerun-02`, los cuatro
+  roles pasaron los canarios exhaustivos; A (51 s) y B (388 s)
+  entregaron implementaciones y el wrapper público pasó en ambos.
+  Entregas anónimas selladas y verificados los manifiestos externo e
+  interno. No se accedió al holdout ni a la identidad de cada archivo.
+- **Siguientes gates:** el supervisor transfiere solo los cuatro archivos
+  sellados al portátil, ejecuta el holdout y comunica resultados por
+  identificador anónimo. En paralelo: [revisión del candidato](cierre_m07.md),
+  CI del nuevo SHA, derechos/licencia, validación física y
   grabación de presentación según [guion](../evidencias/M09-checklist-defensa.md).
   No publicar, aprobar ni fusionar automáticamente.
 
