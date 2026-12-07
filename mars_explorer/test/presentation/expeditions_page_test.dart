@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:explorador_marte/domain/entities/expedition.dart';
 import 'package:explorador_marte/domain/entities/rover.dart';
 import 'package:explorador_marte/domain/errors/expedition_failure.dart';
@@ -6,8 +8,10 @@ import 'package:explorador_marte/domain/usecases/get_expedition.dart';
 import 'package:explorador_marte/domain/usecases/list_expeditions.dart';
 import 'package:explorador_marte/domain/usecases/load_rover_region.dart';
 import 'package:explorador_marte/domain/usecases/save_expedition.dart';
+import 'package:explorador_marte/presentation/pages/expedition_editor_page.dart';
 import 'package:explorador_marte/presentation/pages/expeditions_page.dart';
 import 'package:explorador_marte/presentation/theme/explorer_theme.dart';
+import 'package:explorador_marte/presentation/viewmodels/expedition_editor_viewmodel.dart';
 import 'package:explorador_marte/presentation/viewmodels/expeditions_viewmodel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,7 +19,7 @@ import 'package:provider/provider.dart';
 
 import 'expedition_editor_viewmodel_test.dart'
     as editor
-    show FakeExpeditionRepository, FakeRoverRepository;
+    show FakeExpeditionRepository, FakeRoverRepository, at;
 import 'expeditions_viewmodel_test.dart' hide main;
 
 void main() {
@@ -27,14 +31,16 @@ void main() {
     List<Expedition> initial = const [],
     Size size = const Size(800, 1000),
     double textScale = 1.0,
+    editor.FakeExpeditionRepository? saveRepo,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     repo = ListFakeRepository(initial);
+    final sharedRepo = saveRepo ?? repo;
     vm = ExpeditionsViewModel(
-      listExpeditions: ListExpeditions(repo),
-      deleteExpedition: DeleteExpedition(repo),
+      listExpeditions: ListExpeditions(sharedRepo),
+      deleteExpedition: DeleteExpedition(sharedRepo),
     );
     addTearDown(vm.dispose);
     await vm.load();
@@ -42,12 +48,14 @@ void main() {
       MultiProvider(
         providers: [
           ChangeNotifierProvider<ExpeditionsViewModel>.value(value: vm),
-          Provider<GetExpedition>.value(value: GetExpedition(repo)),
+          Provider<GetExpedition>.value(value: GetExpedition(sharedRepo)),
           Provider<LoadRoverRegion>.value(
             value: LoadRoverRegion(editor.FakeRoverRepository()),
           ),
           Provider<SaveExpedition>.value(
-            value: SaveExpedition(editor.FakeExpeditionRepository()),
+            value: SaveExpedition(
+              saveRepo ?? editor.FakeExpeditionRepository(),
+            ),
           ),
         ],
         child: MaterialApp(
@@ -69,6 +77,65 @@ void main() {
     expect(find.text('Aún no tienes expediciones'), findsOneWidget);
     expect(find.byKey(const ValueKey('expeditions-list')), findsNothing);
     expect(find.byKey(const ValueKey('new-expedition')), findsOneWidget);
+  });
+
+  testWidgets('AC08 pending save locks the draft and refreshes the list once', (
+    tester,
+  ) async {
+    final write = Completer<void>();
+    final storage = editor.FakeExpeditionRepository()..gate = write;
+    await pumpPage(tester, saveRepo: storage);
+    await tester.tap(find.byKey(const ValueKey('new-expedition')));
+    await tester.pumpAndSettle();
+    final editorPage = find.byType(ExpeditionEditorPage);
+    final editorVm = tester
+        .element(editorPage)
+        .read<ExpeditionEditorViewModel>();
+    final name = find.byKey(const ValueKey('expedition-name'));
+    await tester.enterText(name, 'Ruta pendiente');
+    editorVm.addPoint(editor.at(18.44, 77.45));
+    editorVm.addPoint(editor.at(18.45, 77.45));
+    final order = editorVm.coordinates;
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('save-expedition')));
+    await tester.pump();
+    expect(editorVm.isSaving, isTrue);
+    expect(vm.expeditions, isEmpty);
+    expect(storage.createCalls, 1);
+    final navigator = Navigator.of(tester.element(editorPage));
+    await navigator.maybePop();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(editorPage, findsOneWidget);
+    expect(find.text('¿Descartar cambios?'), findsNothing);
+    expect(tester.widget<TextField>(name).enabled, isFalse);
+    expect(find.byType(BackButton), findsNothing);
+    expect(
+      tester
+          .widget<IconButton>(find.byKey(const ValueKey('reverse-route')))
+          .onPressed,
+      isNull,
+    );
+    editorVm.setName('No se debe aplicar');
+    editorVm.reverseRoute();
+    editorVm.removePoint(0);
+    expect(editorVm.undo(), isFalse);
+    expect(await editorVm.save(), isNull);
+    expect(editorVm.name, 'Ruta pendiente');
+    expect(editorVm.coordinates, order);
+    expect(storage.createCalls, 1);
+
+    write.complete();
+    await tester.pumpAndSettle();
+    expect(editorVm.isDirty, isFalse);
+    final committed = vm.expeditions.single;
+    expect(committed.name, 'Ruta pendiente');
+    expect(committed.coordinates, order);
+    await navigator.maybePop();
+    await tester.pumpAndSettle();
+    expect(editorPage, findsNothing);
+    expect(find.byKey(ValueKey('expedition-${committed.id}')), findsOneWidget);
+    expect(storage.createCalls, 1);
   });
 
   testWidgets('cards show name, region and point count', (tester) async {

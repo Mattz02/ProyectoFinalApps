@@ -89,7 +89,7 @@ class ExpeditionEditorViewModel extends ChangeNotifier {
   RouteMeasurement get measurement => _measurement;
 
   bool get planningMode => _planningMode;
-  bool get canUndo => _undo.isNotEmpty;
+  bool get canUndo => !_saving && _undo.isNotEmpty;
   bool get isSaving => _saving;
   String? get saveError => _saveError;
 
@@ -116,14 +116,14 @@ class ExpeditionEditorViewModel extends ChangeNotifier {
   Future<void> retryLoad() => _load(_rover);
 
   Future<void> selectRover(RoverId rover) async {
-    if (rover == _rover || !canChangeRover) return;
+    if (_saving || rover == _rover || !canChangeRover) return;
     _rover = rover;
     _undo.clear();
     await _load(rover);
   }
 
   Future<void> _load(RoverId rover) async {
-    if (_disposed) return;
+    if (_disposed || _saving) return;
     final token = ++_loadToken;
     _status = EditorStatus.loading;
     _loadError = null;
@@ -149,13 +149,13 @@ class ExpeditionEditorViewModel extends ChangeNotifier {
   }
 
   void setPlanningMode(bool enabled) {
-    if (_planningMode == enabled) return;
+    if (_saving || _planningMode == enabled) return;
     _planningMode = enabled;
     _notify();
   }
 
   void setName(String value) {
-    if (_name == value) return;
+    if (_saving || _name == value) return;
     _name = value;
     _saveError = null;
     _notify();
@@ -167,7 +167,7 @@ class ExpeditionEditorViewModel extends ChangeNotifier {
     String? label,
   }) {
     final region = _planningRegion;
-    if (region == null || _status != EditorStatus.ready) {
+    if (_saving || region == null || _status != EditorStatus.ready) {
       return AddPointResult.notReady;
     }
     if (isAtPointLimit) return AddPointResult.limitReached;
@@ -184,14 +184,14 @@ class ExpeditionEditorViewModel extends ChangeNotifier {
   }
 
   void removePoint(int index) {
-    if (index < 0 || index >= _points.length) return;
+    if (_saving || index < 0 || index >= _points.length) return;
     _apply([..._points]..removeAt(index));
   }
 
   /// Moves the point at [from] so it ends at position [to] (both indices in
   /// the current list, after removal semantics as in a list move).
   void movePoint(int from, int to) {
-    if (from < 0 || from >= _points.length) return;
+    if (_saving || from < 0 || from >= _points.length) return;
     final target = to.clamp(0, _points.length - 1);
     if (from == target) return;
     final next = [..._points];
@@ -202,12 +202,12 @@ class ExpeditionEditorViewModel extends ChangeNotifier {
 
   /// Reverses the route order (total distance is preserved by symmetry).
   void reverseRoute() {
-    if (_points.length < 2) return;
+    if (_saving || _points.length < 2) return;
     _apply(_points.reversed.toList());
   }
 
   bool undo() {
-    if (_undo.isEmpty) return false;
+    if (!canUndo) return false;
     _points = List.unmodifiable(_undo.removeLast());
     _recalculate();
     _notify();

@@ -43,15 +43,17 @@ class _ExpeditionEditorPageState extends State<ExpeditionEditorPage> {
 
   Future<void> _save() async {
     final vm = context.read<ExpeditionEditorViewModel>();
-    final messenger = ScaffoldMessenger.of(context);
+    if (vm.isSaving) return;
+    final onSaved = widget.onSaved;
     FocusScope.of(context).unfocus();
     final saved = await vm.save();
+    if (saved != null) onSaved?.call(saved);
     if (!mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
     if (saved != null) {
       if (_nameController.text != saved.name) {
         _nameController.text = saved.name;
       }
-      widget.onSaved?.call(saved);
       messenger.showSnackBar(
         SnackBar(content: Text('Expedición «${saved.name}» guardada.')),
       );
@@ -161,16 +163,17 @@ class _ExpeditionEditorPageState extends State<ExpeditionEditorPage> {
   Widget build(BuildContext context) {
     final vm = context.watch<ExpeditionEditorViewModel>();
     return PopScope<Object?>(
-      canPop: !vm.isDirty || vm.isSaving,
+      canPop: !vm.isSaving && !vm.isDirty,
       onPopInvokedWithResult: (didPop, _) async {
-        if (didPop) return;
+        if (didPop || vm.isSaving) return;
         final navigator = Navigator.of(context);
-        if (await _confirmDiscard() && mounted) {
+        if (await _confirmDiscard() && mounted && !vm.isSaving) {
           navigator.pop();
         }
       },
       child: Scaffold(
         appBar: AppBar(
+          automaticallyImplyLeading: !vm.isSaving,
           title: Text(
             vm.isNew ? 'Nueva expedición' : 'Editar expedición',
             maxLines: 1,
@@ -195,7 +198,10 @@ class _ExpeditionEditorPageState extends State<ExpeditionEditorPage> {
                         child: SizedBox(
                           width: 22,
                           height: 22,
-                          child: CircularProgressIndicator(strokeWidth: 2.4),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.4,
+                            semanticsLabel: 'Guardando expedición',
+                          ),
                         ),
                       ),
                     )
@@ -328,6 +334,7 @@ class _EditorHeader extends StatelessWidget {
         TextField(
           key: const ValueKey('expedition-name'),
           controller: nameController,
+          enabled: !vm.isSaving,
           onChanged: onNameChanged,
           // Validation counts Unicode code points after trimming (matching
           // SQLite length()); TextField's own counter counts grapheme
@@ -382,8 +389,9 @@ class _EditorHeader extends StatelessWidget {
                   ),
                 ],
                 selected: {vm.rover},
-                onSelectionChanged: (selection) =>
-                    onRoverSelected(selection.first),
+                onSelectionChanged: vm.isSaving
+                    ? null
+                    : (selection) => onRoverSelected(selection.first),
               ),
             SegmentedButton<bool>(
               key: const ValueKey('planning-mode'),
@@ -403,9 +411,11 @@ class _EditorHeader extends StatelessWidget {
                 ),
               ],
               selected: {vm.planningMode},
-              onSelectionChanged: (selection) => context
-                  .read<ExpeditionEditorViewModel>()
-                  .setPlanningMode(selection.first),
+              onSelectionChanged: vm.isSaving
+                  ? null
+                  : (selection) => context
+                        .read<ExpeditionEditorViewModel>()
+                        .setPlanningMode(selection.first),
             ),
           ],
         ),
@@ -442,7 +452,7 @@ class _PlanningMap extends StatelessWidget {
             onWaypointSelected: (_) {},
             plannedRoute: vm.coordinates,
             planningMode: vm.planningMode,
-            onPlanningTap: onTap,
+            onPlanningTap: vm.isSaving ? null : onTap,
           ),
         ),
         Positioned(
@@ -572,7 +582,7 @@ class _RoutePanel extends StatelessWidget {
                     IconButton(
                       key: const ValueKey('reverse-route'),
                       tooltip: 'Invertir el orden de la ruta',
-                      onPressed: points.length >= 2
+                      onPressed: !vm.isSaving && points.length >= 2
                           ? context
                                 .read<ExpeditionEditorViewModel>()
                                 .reverseRoute
@@ -582,7 +592,9 @@ class _RoutePanel extends StatelessWidget {
                     IconButton(
                       key: const ValueKey('add-by-coordinates'),
                       tooltip: 'Añadir punto por coordenadas',
-                      onPressed: vm.isAtPointLimit ? null : onAddByCoordinates,
+                      onPressed: vm.isSaving || vm.isAtPointLimit
+                          ? null
+                          : onAddByCoordinates,
                       icon: const Icon(Icons.edit_location_alt_outlined),
                     ),
                   ],
@@ -648,6 +660,7 @@ class _RoutePanel extends StatelessWidget {
                       index: index,
                       point: points[index],
                       count: points.length,
+                      editingEnabled: !vm.isSaving,
                       legKm: index == 0 ? null : legs[index - 1],
                       outsideRegion: routeIssues.any(
                         (issue) => issue.pointIndex == index,
@@ -710,6 +723,7 @@ class _RoutePointTile extends StatelessWidget {
     required this.index,
     required this.point,
     required this.count,
+    required this.editingEnabled,
     required this.legKm,
     required this.outsideRegion,
   });
@@ -717,6 +731,7 @@ class _RoutePointTile extends StatelessWidget {
   final int index;
   final ExpeditionPoint point;
   final int count;
+  final bool editingEnabled;
   final double? legKm;
   final bool outsideRegion;
 
@@ -746,8 +761,11 @@ class _RoutePointTile extends StatelessWidget {
           children: [
             ReorderableDragStartListener(
               index: index,
+              enabled: editingEnabled,
               child: Semantics(
-                label: 'Arrastrar para reordenar el punto $number',
+                label: editingEnabled
+                    ? 'Arrastrar para reordenar el punto $number'
+                    : null,
                 child: const SizedBox(
                   width: 36,
                   height: 48,
@@ -816,7 +834,7 @@ class _RoutePointTile extends StatelessWidget {
             IconButton(
               key: ValueKey('move-up-$index'),
               tooltip: 'Subir el punto $number',
-              onPressed: index > 0
+              onPressed: editingEnabled && index > 0
                   ? () => vm.movePoint(index, index - 1)
                   : null,
               icon: const Icon(Icons.arrow_upward, size: 20),
@@ -824,7 +842,7 @@ class _RoutePointTile extends StatelessWidget {
             IconButton(
               key: ValueKey('move-down-$index'),
               tooltip: 'Bajar el punto $number',
-              onPressed: index < count - 1
+              onPressed: editingEnabled && index < count - 1
                   ? () => vm.movePoint(index, index + 1)
                   : null,
               icon: const Icon(Icons.arrow_downward, size: 20),
@@ -832,7 +850,7 @@ class _RoutePointTile extends StatelessWidget {
             IconButton(
               key: ValueKey('remove-point-$index'),
               tooltip: 'Quitar el punto $number',
-              onPressed: () => vm.removePoint(index),
+              onPressed: editingEnabled ? () => vm.removePoint(index) : null,
               icon: const Icon(
                 Icons.delete_outline,
                 size: 20,
