@@ -25,12 +25,14 @@
 - **[M08 experimento](agent_evaluation.md):** protocolo y alternativa
   aprobados. Custodia externa del holdout (hash y 30 casos), paquetes
   idénticos, instancias autenticadas y canarios efectivos aprobados.
-  Ambos brazos iniciaron y se detuvieron por denegación al listar su
-  raíz propia `/task` (8 s y 9 s), sin implementar ni ejecutar tests.
-  Conservados logs y métricas observables. No se accedió al holdout ni
-  hay archivos de solución que sellar.
-- **Siguientes gates:** autorizar repetición pareada corrigiendo el
-  permiso exacto de listado y verificándolo antes del arranque. En paralelo: revisión
+  Primera ejecución: ambos se detuvieron al listar `/task` (8 s y 9 s).
+  Repetición autorizada: A produjo código y su smoke público pasó (73 s);
+  B delegó a los dos especialistas pero paró al denegarse a QA la lectura
+  del manifiesto público `SHA256SUMS` (188 s). No hay comparación válida
+  ni entregas ciegas. Se conservan métricas, logs y la solución única en
+  cuarentena; no se accedió al holdout.
+- **Siguientes gates:** si se autoriza otra repetición, verificar lectura
+  de todos los archivos públicos por cada rol, no solo `TASK.md`. En paralelo: revisión
   del candidato, CI del nuevo SHA, derechos/licencia, validación física y
   grabación de presentación según [guion](../evidencias/M09-checklist-defensa.md).
   No publicar, aprobar ni fusionar automáticamente.

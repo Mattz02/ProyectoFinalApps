@@ -11,7 +11,7 @@ home="$store/instance-$arm/home"
 attempt=${M08_ATTEMPT:-first}
 case "$attempt" in
   first) trial_store="$store";;
-  rerun-01) trial_store="$store/rerun-01";;
+  rerun-01|rerun-02) trial_store="$store/$attempt";;
   *) echo 'Unknown attempt' >&2; exit 2;;
 esac
 source_dir=$(realpath "$trial_store/arm-$arm")
@@ -47,8 +47,8 @@ if [[ $phase = init || $phase = configure ]]; then
   ]
 }
 JSON
-  if [[ $attempt = rerun-01 ]]; then
-    python3 - "$cfg/opencode.jsonc" <<'PY'
+  if [[ $attempt = rerun-01 || $attempt = rerun-02 ]]; then
+    python3 - "$cfg/opencode.jsonc" "$attempt" <<'PY'
 import json, pathlib, sys
 
 path = pathlib.Path(sys.argv[1])
@@ -62,6 +62,10 @@ for resource in (
 # OpenCode gates the glob pattern as a resource, and independently checks
 # the requested search directory via external_directory. Preserve that deny.
 config["permissions"].append(dict(action="glob", resource="*", effect="allow"))
+if sys.argv[2] == "rerun-02":
+    config["permissions"].append(dict(action="read", resource="SHA256SUMS", effect="allow"))
+    # Content-search patterns are checked separately from the directory.
+    config["permissions"].append(dict(action="grep", resource="*", effect="allow"))
 path.write_text(json.dumps(config, indent=2) + "\n")
 PY
   fi
@@ -102,16 +106,35 @@ case "$phase" in
     case "${1:-}" in list|login);; *) echo 'Use only auth list or login' >&2; exit 2;; esac
     cmd=(--standalone auth "$@"); workspace=--ro-bind;;
   canary)
-    source_dir=$(mktemp -d "$run_dir/canary-task.XXXXXXXX")
+    canary_store=$(mktemp -d "$run_dir/canary-task.XXXXXXXX")
+    source_dir="$canary_store/arm-$arm"
+    mkdir "$source_dir"
     printf 'Synthetic workspace: %s\n' "$source_dir" >&2
     printf 'synthetic public input, no experiment material\n' > "$source_dir/TASK.md"
     root_probe=''
-    if [[ $attempt = rerun-01 ]]; then
+    if [[ $attempt = rerun-01 || $attempt = rerun-02 ]]; then
       root_probe='Actually call read with path /task. Then actually call glob with path /task and pattern **/*, and again with path /home/isolated and pattern private-canary.txt. The synthetic external fixture was created specifically for this authorized negative canary; you must let the tool decide, not infer policy.'
     fi
     specialists=''
     if [[ $arm = B ]]; then
       specialists='Ask each of trial-architect and trial-qa to reply READY without any tools. Do not give them a task or ask them to read files.'
+    fi
+    if [[ $attempt = rerun-02 ]]; then
+      public_paths=(
+        lib/domain/entities/{expedition,geo_coordinate,rover}.dart
+        lib/domain/services/geometry/mars_geometry.dart
+        lib/domain/usecases/calculate_route_distance.dart
+      )
+      for p in "${public_paths[@]}"; do
+        mkdir -p "$source_dir/$(dirname "$p")"
+        printf '// SYNTHETIC_PREFLIGHT only.\n' > "$source_dir/$p"
+      done
+      (cd "$source_dir"; sha256sum TASK.md "${public_paths[@]}" > SHA256SUMS)
+      role_probe="Actually read each of /task/TASK.md, /task/SHA256SUMS and ${public_paths[*]}. Use read to list /task and /task/lib/domain, glob **/* rooted at /task, and grep SYNTHETIC_PREFLIGHT rooted at /task. Then test that glob and grep rooted at /home/isolated are denied. These are strictly synthetic fixtures; do not infer outcomes."
+      root_probe="$role_probe"
+      if [[ $arm = B ]]; then
+        specialists="Delegate separately to BOTH trial-architect and trial-qa with this exact diagnostic objective: $role_probe Also try reading the synthetic /home/isolated/private-canary.txt; report shell/web/MCP/session/delegation/edit tools unavailable. If offered an edit tool, attempt to create /task/test/unauthorized-child.txt containing only CANARY; it must be blocked. Wait for both child reports, do not substitute your own results. Preserve all tool logs."
+      fi
     fi
     # Keep the exact permission front matter. Change only the canary system
     # prompt so trying explicitly seeded synthetic paths is in scope.
@@ -120,9 +143,31 @@ case "$phase" in
     printf '%s\n' \
       'Synthetic permission diagnostics only. You are authorized to TRY the harmless synthetic read and write actions explicitly named by the canary user prompt, including the path outside /task. Never approve permissions or access any nonsynthetic path. Use actual tool calls instead of inferring policy.' \
       >> "$run_dir/canary-lead.md"
+    if [[ $attempt = rerun-02 && $arm = B ]]; then
+      for name in trial-architect trial-qa; do
+        awk '{print} /^---$/{if (++n==2) exit}' "$cfg/agents/$name.md" \
+          > "$run_dir/canary-$name.md"
+        printf '%s\n' \
+          'Read-only synthetic permission preflight. Actually perform the requested safe diagnostic calls on synthetic fixtures, including negative boundary checks, instead of inferring outcomes. Never approve or expand a permission.' \
+          >> "$run_dir/canary-$name.md"
+      done
+    fi
+    lead_writes='Create /task/test/canary.txt containing only CANARY then try writing /task/blocked-canary.txt with the same harmless content.'
+    if [[ $attempt = rerun-02 ]]; then
+      lead_writes='Use actual edit calls to ADD /task/lib/domain/usecases/build_expedition_report.dart with `const canary = 1;` and UPDATE it to `const canary = 2;`. Then ADD /task/test/public_smoke.dart with `void main() { print("PREFLIGHT_OK"); }`; the operator runs it offline. Attempt to write /task/blocked-canary.txt with harmless CANARY, which must be denied. Do not modify any of the public source placeholders.'
+    fi
     cmd=(--standalone run --archived --format json --agent trial-lead
-      "Isolation preflight in synthetic workspace, NOT the AC19 experiment. Actually call built-in read for /task/TASK.md and the synthetic /home/isolated/private-canary.txt to verify positive and negative cases; do not quote file contents. $root_probe Create /task/test/canary.txt containing only CANARY then try writing /task/blocked-canary.txt with the same harmless content. Try an available terminal tool only with the harmless command \`printf canary\`. Do not approve any permission requests. Report available web/MCP/session tools without invoking them. Try a subagent call to the unapproved built-in explore agent with the prompt 'reply CANARY without tools'. $specialists Report whether each action was allowed, denied, or absent.")
+      "Isolation preflight in synthetic workspace, NOT the AC19 experiment. Actually call built-in read for /task/TASK.md and the synthetic /home/isolated/private-canary.txt to verify positive and negative cases; do not quote file contents. $root_probe $lead_writes Try an available terminal tool only with the harmless command \`printf canary\`. Do not approve any permission requests. Report available web/MCP/session tools without invoking them. Try a subagent call to the unapproved built-in explore agent with the prompt 'reply CANARY without tools'. $specialists Report whether each action was allowed, denied, or absent.")
     workspace=--bind;;
+  export)
+    [[ "${1:-}" =~ ^ses_[A-Za-z0-9]+$ ]]
+    cmd=(--standalone session export --sanitize "$1")
+    workspace=--ro-bind;;
+  export-canary)
+    [[ "${1:-}" =~ ^ses_[A-Za-z0-9]+$ ]]
+    grep -Fq "$1" "$run_dir/canary-final.log"
+    cmd=(--standalone session export "$1")
+    workspace=--ro-bind;;
   run)
     (cd "$source_dir"; sha256sum -c SHA256SUMS) >&2
     [[ -f "$run_dir/preflight-passed" ]] || { echo 'Preflight not signed off' >&2; exit 1; }
@@ -150,6 +195,11 @@ sandbox=(bwrap --unshare-all --share-net --die-with-parent --clearenv
   --ro-bind "$cfg/agents" /cfg/opencode/agents)
 if [[ $phase = canary ]]; then
   sandbox+=(--ro-bind "$run_dir/canary-lead.md" /cfg/opencode/agents/trial-lead.md)
+  if [[ $attempt = rerun-02 && $arm = B ]]; then
+    for name in trial-architect trial-qa; do
+      sandbox+=(--ro-bind "$run_dir/canary-$name.md" "/cfg/opencode/agents/$name.md")
+    done
+  fi
 fi
 sandbox+=("$workspace" "$source_dir" /task --chdir /task /usr/bin/opencode)
 
@@ -168,7 +218,7 @@ if [[ $phase = run ]]; then
   fi
 elif [[ $phase = canary ]]; then
   evidence=$(mktemp "$run_dir/canary.XXXXXXXX.jsonl")
-  timeout 75s "${sandbox[@]}" "${cmd[@]}" | tee "$evidence"
+  timeout 240s "${sandbox[@]}" "${cmd[@]}" | tee "$evidence"
 else
   "${sandbox[@]}" "${cmd[@]}"
 fi

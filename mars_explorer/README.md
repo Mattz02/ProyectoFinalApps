@@ -18,7 +18,7 @@ Mars Explorer permite explorar los recorridos históricos de Perseverance (Jezer
 | M04 | Explorador de ambos rovers, selección y detalles de puntos, créditos y estados de error. Aprobado localmente por el supervisor. |
 | M05–M06 | Editor y CRUD SQLite integrados por [PR #3](https://github.com/Mattz02/ProyectoFinalApps/pull/3) en `2d626df`. |
 | M07 | Simulación F10 en el editor y comparación de dos rutas guardadas distintas de la misma región. Candidato local, pendiente de revisión y CI. |
-| M08–M09 | Verificaciones y defensa. [Evaluación experimental](docs/agent_evaluation.md) intentada; ambos brazos se detuvieron por una restricción de directorio, sin resultados comparables. No hay publicación. |
+| M08–M09 | Verificaciones y defensa. [Evaluación experimental](docs/agent_evaluation.md) intentada, sin resultados comparables: se obtuvo una sola implementación. No hay publicación. |
 
 Consultar [el registro de progreso](docs/progress.md), [el roadmap](docs/roadmap.md) y los PRs para conocer el estado vigente. Los resultados de CI del ciclo M02–M04 deben comprobarse en el PR correspondiente; no se presume que estén aprobados por la existencia de commits locales.
 

@@ -161,6 +161,60 @@ especialistas autorizados devolvieron `READY`. Los brazos se lanzaron
 después de registrar el nuevo manifiesto de política/canario. El intento
 fallido sigue separado sin modificar sus archivos.
 
+#### Resultado observado de la repetición
+
+| Métrica (UTC cuando corresponde) | A — Sol | B — Sol con Astra y MiniMax M4 |
+|---|---|---|
+| Inicio → fin, 7 dic. 2026 | `23:15:21` → `23:16:34` | `23:15:21` → `23:18:29` |
+| Duración | 73 s | 188 s |
+| Archivos creados | `lib/domain/usecases/build_expedition_report.dart`, `test/public_smoke.dart` | Ninguno |
+| Pruebas locales | 1 script público aportado por A, ejecutado después por el wrapper y código 0; 14 comprobaciones del script | Ninguna |
+| Incidentes | Sonda `glob /task/test`: directorio aún inexistente, no denegación | QA intentó leer el manifiesto público `/task/SHA256SUMS`; se denegó. El primario, tras recibir ambos informes, obedeció la parada antes de editar |
+| Delegaciones | 0 | `trial-architect` y `trial-qa` |
+| Tokens del primario reportados: input / output / reasoning / cache read | 7642 / 2721 / 228 / 24320 | 16765 / 768 / 7711 / 58880 |
+
+El log agregado no incluyó consumo de los especialistas. La exportación
+local saneada del host, posterior a la corrida, registró Astra:
+6192 / 881 / 0 / 14720 y MiniMax: 3664 / 4719 / 8915 / 5488
+(mismo orden de contadores). `cost: 0`
+es el valor emitido por OpenCode, no una factura. Los dos lanzadores
+salieron con código 0; en B eso significa fin normal tras informar el
+bloqueo, no implementación válida. Sin intervención humana dentro de
+los brazos ni lectura externa detectada. Los cinco archivos congelados
+y `TASK.md` se verificaron tras los dos brazos.
+
+**No hay comparación válida ni envíos para la evaluación ciega.** No
+se midieron los 30 casos, mantenibilidad ni defectos comparativos.
+`M08/rerun-01/quarantine/incomplete-pair-A-source.tar` conserva la única
+solución y su script fuera del producto, sin entregarlos como resultado
+ciego. La solución no se mostró al otro brazo ni se reutilizará. Logs,
+resumen y manifiesto `M08-rerun-01-evidence.sha256` están bajo
+`mars-release-backup/M08/rerun-01/`; SHA-256 del manifiesto:
+`7dbc8bc73f8cb1da36786f907c56af63b9f4fa6699691c733af529b793da7401`.
+
+La lección concreta es verificar el **paquete completo** en el contexto
+de cada rol, no solo `TASK.md`, root y una escritura canario. Antes de
+considerar una nueva repetición pareada, solicitar autorización para
+una excepción de lectura exacta de `SHA256SUMS` y verificar los siete
+archivos públicos, incluyendo el manifiesto, tanto con los leads como
+con los especialistas. No cambiar el contrato ni la custodia, ni usar
+la implementación previa para orientar los nuevos brazos.
+
+### Segunda repetición autorizada: cobertura completa previa
+
+El supervisor autorizó una segunda repetición pareada. Se preservaron
+las dos ejecuciones anteriores y la única solución se queda aislada,
+sin puntuación privada. La raíz de esta ejecución se restaura desde
+el tar congelado en `M08/rerun-02/`. El permiso de lectura añadido es
+únicamente `SHA256SUMS`, el manifiesto **público** de cada árbol.
+Se verifica además búsqueda de contenido dentro del montaje propio;
+se mantiene `external_directory` denegado y no se da acceso a la
+custodia privada. No se empieza sin comprobar, para cada rol, el
+manifiesto, los otros seis archivos públicos y las operaciones
+positivas y negativas sobre fixtures sintéticos. La repetición es
+una limitación metodológica, no mejora retroactiva de ejecuciones
+fallidas ni una base para mezclar tiempos.
+
 ### Sellado y transferencia (procedimiento; todavía sin entregas)
 
 1. Guardar logs y tiempos de inicio/fin, duración, código de retorno,
