@@ -108,10 +108,7 @@ class ExpeditionSqliteDataSource {
       await txn.delete(_points, where: 'expedition_id = ?', whereArgs: [id]);
       await txn.update(
         _expeditions,
-        {
-          'name': record.name,
-          'updated_at_utc': updatedAt,
-        },
+        {'name': record.name, 'updated_at_utc': updatedAt},
         where: 'id = ?',
         whereArgs: [id],
       );

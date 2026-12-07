@@ -4,6 +4,7 @@ import 'package:explorador_marte/data/models/expedition_model.dart';
 import 'package:explorador_marte/data/repositories/expedition_repository_impl.dart';
 import 'package:explorador_marte/domain/entities/expedition.dart';
 import 'package:explorador_marte/domain/entities/geo_coordinate.dart';
+import 'package:explorador_marte/domain/entities/planning_region.dart';
 import 'package:explorador_marte/domain/entities/rover.dart';
 import 'package:explorador_marte/domain/errors/expedition_failure.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -62,6 +63,26 @@ ExpeditionDraft newDraft(
 final DateTime t0 = DateTime.utc(2026, 12, 6, 10, 0, 0, 123);
 final DateTime t1 = DateTime.utc(2026, 12, 6, 11, 30, 0, 456);
 
+// Synthetic local extents for SQLite tests. Actual NASA bounds are tested
+// separately in planning_region_snapshot_test.dart.
+Future<PlanningRegion> testRegion(RoverId rover) async => PlanningRegion(
+  rover: rover,
+  bounds: switch (rover) {
+    RoverId.perseverance => GeoBounds(
+      south: 18.4,
+      north: 18.5,
+      west: 77.4,
+      east: 77.5,
+    ),
+    RoverId.curiosity => GeoBounds(
+      south: -4.6,
+      north: -4.5,
+      west: 137.4,
+      east: 137.5,
+    ),
+  },
+);
+
 void expectSamePoints(List<ExpeditionPoint> actual, List<ExpeditionPoint> exp) {
   expect(actual.length, exp.length);
   for (var i = 0; i < exp.length; i++) {
@@ -88,7 +109,7 @@ void main() {
   void wire() {
     appDb = openDb();
     source = ExpeditionSqliteDataSource(appDb);
-    repo = ExpeditionRepositoryImpl(source);
+    repo = ExpeditionRepositoryImpl(source, loadPlanningRegion: testRegion);
   }
 
   setUp(() async {
@@ -126,6 +147,39 @@ void main() {
       orderBy: 'position',
     );
   }
+
+  testWidgets('AC07 invalid direct writes leave SQLite unchanged', (
+    tester,
+  ) async {
+    final original = await repo.create(newDraft('Intacta'), nowUtc: t0);
+    final before = await pointRows(original.id);
+    final invalid = isA<ExpeditionFailure>().having(
+      (f) => f.kind,
+      'kind',
+      ExpeditionFailureKind.validation,
+    );
+    await expectLater(
+      repo.create(newDraft('   '), nowUtc: t1),
+      throwsA(invalid),
+    );
+    await expectLater(
+      repo.update(
+        newDraft(
+          'No guardada',
+          id: original.id,
+          points: [original.points.first],
+        ),
+        nowUtc: t1,
+      ),
+      throwsA(invalid),
+    );
+    final saved = (await repo.list()).single;
+    expect(saved.id, original.id);
+    expect(saved.name, original.name);
+    expect(saved.updatedAtUtc, original.updatedAtUtc);
+    expect(await pointRows(original.id), before);
+    expect(await count('expedition_points'), before.length);
+  });
 
   testWidgets('AC08 create, list once, close and reopen the same file', (
     tester,
@@ -262,6 +316,7 @@ void main() {
     expect(saved.updatedAtUtc.isUtc, isTrue);
     expect(saved.name, 'Editada');
     expect(saved.points.map((p) => p.id), reordered.map((p) => p.id));
+    expectSamePoints(saved.points, reordered);
     expect((await repo.list()).map((e) => e.id), [original.id, other.id]);
   });
 
@@ -289,7 +344,10 @@ void main() {
           id: created.id,
           name: 'Cambiada',
           rover: RoverId.curiosity,
-          points: created.points,
+          points: [
+            ExpeditionPoint(coordinate: at(-4.59, 137.44)),
+            ExpeditionPoint(coordinate: at(-4.58, 137.45)),
+          ],
         ),
         nowUtc: t1,
       ),
@@ -389,7 +447,10 @@ void main() {
   testWidgets('AC10 the same failure via the repository is storage', (
     tester,
   ) async {
-    final failing = ExpeditionRepositoryImpl(CorruptingDataSource(appDb));
+    final failing = ExpeditionRepositoryImpl(
+      CorruptingDataSource(appDb),
+      loadPlanningRegion: testRegion,
+    );
     final created = await failing.create(newDraft('Repo'), nowUtc: t0);
     await expectLater(
       failing.update(

@@ -53,6 +53,23 @@ final class ExpeditionDraft {
   final String name;
   final RoverId rover;
   final List<ExpeditionPoint> points;
+
+  /// Canonical values for storage. Validate the original draft first so
+  /// normalization cannot hide an invalid name or point label.
+  ExpeditionDraft normalizedForSave() => ExpeditionDraft(
+    id: id,
+    name: name.trim(),
+    rover: rover,
+    points: [
+      for (final point in points)
+        ExpeditionPoint(
+          id: point.id,
+          coordinate: point.coordinate,
+          label: point.label?.trim(),
+          sourceWaypointId: point.sourceWaypointId,
+        ),
+    ],
+  );
 }
 
 /// A persisted expedition with stable identity and UTC timestamps.

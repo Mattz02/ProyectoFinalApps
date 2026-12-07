@@ -70,6 +70,7 @@ class ExpeditionEditorViewModel extends ChangeNotifier {
   bool _planningMode;
   bool _saving = false;
   bool _saveAttempted = false;
+  List<ExpeditionIssue> _writeIssues = const [];
   String? _saveError;
   bool _disposed = false;
 
@@ -108,7 +109,7 @@ class ExpeditionEditorViewModel extends ChangeNotifier {
   List<ExpeditionIssue> get issues {
     final region = _planningRegion;
     if (!_saveAttempted || region == null) return const [];
-    return _validate(_draft(), region);
+    return List.unmodifiable({..._validate(_draft(), region), ..._writeIssues});
   }
 
   Future<void> initialize() => _load(_rover);
@@ -119,6 +120,7 @@ class ExpeditionEditorViewModel extends ChangeNotifier {
     if (_saving || rover == _rover || !canChangeRover) return;
     _rover = rover;
     _undo.clear();
+    _writeIssues = const [];
     await _load(rover);
   }
 
@@ -158,6 +160,7 @@ class ExpeditionEditorViewModel extends ChangeNotifier {
     if (_saving || _name == value) return;
     _name = value;
     _saveError = null;
+    _writeIssues = const [];
     _notify();
   }
 
@@ -209,6 +212,8 @@ class ExpeditionEditorViewModel extends ChangeNotifier {
   bool undo() {
     if (!canUndo) return false;
     _points = List.unmodifiable(_undo.removeLast());
+    _writeIssues = const [];
+    _saveError = null;
     _recalculate();
     _notify();
     return true;
@@ -222,6 +227,7 @@ class ExpeditionEditorViewModel extends ChangeNotifier {
     if (_saving || region == null) return null;
     _saveAttempted = true;
     _saveError = null;
+    _writeIssues = const [];
     final draft = _draft();
     if (_validate(draft, region).isNotEmpty) {
       _notify();
@@ -242,7 +248,10 @@ class ExpeditionEditorViewModel extends ChangeNotifier {
       _recalculate();
       return saved;
     } on ExpeditionFailure catch (failure) {
-      if (failure.kind != ExpeditionFailureKind.validation) {
+      if (failure.kind == ExpeditionFailureKind.validation &&
+          failure.issues.isNotEmpty) {
+        _writeIssues = List.unmodifiable(failure.issues);
+      } else {
         _saveError = failure.kind == ExpeditionFailureKind.notFound
             ? 'La expedición ya no existe en este dispositivo. '
                   'Vuelve a la lista para actualizarla.'
@@ -273,6 +282,7 @@ class ExpeditionEditorViewModel extends ChangeNotifier {
     if (_undo.length > maxUndoSteps) _undo.removeAt(0);
     _points = List.unmodifiable(next);
     _saveError = null;
+    _writeIssues = const [];
     _recalculate();
     _notify();
   }

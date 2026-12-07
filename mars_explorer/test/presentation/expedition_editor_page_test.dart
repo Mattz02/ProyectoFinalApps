@@ -1,4 +1,5 @@
 import 'package:explorador_marte/domain/entities/expedition.dart';
+import 'package:explorador_marte/domain/errors/expedition_failure.dart';
 import 'package:explorador_marte/domain/usecases/load_rover_region.dart';
 import 'package:explorador_marte/domain/usecases/save_expedition.dart';
 import 'package:explorador_marte/presentation/pages/expedition_editor_page.dart';
@@ -250,6 +251,41 @@ void main() {
   });
 
   group('save', () {
+    testWidgets(
+      'AC07 repository validation issues are visible and recoverable',
+      (tester) async {
+        await pumpPage(tester);
+        final name = find.byKey(const ValueKey('expedition-name'));
+        final save = find.byKey(const ValueKey('save-expedition'));
+        await tester.enterText(name, 'Ruta localmente válida');
+        addThree();
+        expRepo.failWith = const ExpeditionFailure(
+          kind: ExpeditionFailureKind.validation,
+          message: 'Raw repository message (not shown)',
+          issues: [ExpeditionIssue(ExpeditionIssueKind.regionMismatch)],
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(save);
+        await tester.pumpAndSettle();
+        expect(saved, isEmpty);
+        expect(vm.isDirty, isTrue);
+        expect(
+          find.textContaining('La ruta no corresponde a la región cargada.'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Raw repository'), findsNothing);
+        await tester.enterText(name, 'Ruta corregida');
+        await tester.pumpAndSettle();
+        expect(vm.issues, isEmpty);
+
+        expRepo.failWith = null;
+        await tester.tap(save);
+        await tester.pumpAndSettle();
+        expect(saved.single.name, 'Ruta corregida');
+        expect(saved.single.points, hasLength(3));
+      },
+    );
+
     testWidgets('blank name shows the Spanish error and does not write', (
       tester,
     ) async {

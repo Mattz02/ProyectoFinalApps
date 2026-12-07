@@ -29,24 +29,7 @@ final class SaveExpedition {
         issues: issues,
       );
     }
-    final normalized = ExpeditionDraft(
-      id: draft.id,
-      name: draft.name.trim(),
-      rover: draft.rover,
-      // Labels are stored trimmed (blank → none) so the domain rule and the
-      // SQLite CHECK on the stored value always agree.
-      points: [
-        for (final point in draft.points)
-          ExpeditionPoint(
-            id: point.id,
-            coordinate: point.coordinate,
-            label: (point.label?.trim().isEmpty ?? true)
-                ? null
-                : point.label!.trim(),
-            sourceWaypointId: point.sourceWaypointId,
-          ),
-      ],
-    );
+    final normalized = draft.normalizedForSave();
     // Storage keeps UTC epoch milliseconds; truncate here so the returned
     // entity equals what a later read (or reopened database) yields.
     final nowUtc = DateTime.fromMillisecondsSinceEpoch(

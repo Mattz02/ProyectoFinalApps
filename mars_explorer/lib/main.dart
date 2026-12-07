@@ -9,6 +9,7 @@ import 'data/datasources/expedition_sqlite_datasource.dart';
 import 'data/datasources/rover_asset_datasource.dart';
 import 'data/repositories/expedition_repository_impl.dart';
 import 'data/repositories/rover_repository_impl.dart';
+import 'domain/entities/planning_region.dart';
 import 'domain/entities/rover.dart';
 import 'domain/usecases/delete_expedition.dart';
 import 'domain/usecases/get_expedition.dart';
@@ -31,6 +32,8 @@ void main() {
   );
   final expeditionRepository = ExpeditionRepositoryImpl(
     ExpeditionSqliteDataSource(database),
+    loadPlanningRegion: (rover) async =>
+        PlanningRegion.fromSnapshot(await roverRepository.load(rover)),
   );
 
   final loadRegion = LoadRoverRegion(roverRepository);

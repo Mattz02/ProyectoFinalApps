@@ -48,7 +48,8 @@ final class ValidateExpedition {
         final source = draft.points[i].sourceWaypointId;
         if (source != null &&
             (source.trim().isEmpty ||
-                source.runes.length > expeditionSourceWaypointIdMaxLength)) {
+                source.runes.length > expeditionSourceWaypointIdMaxLength ||
+                source.runes.any(_isControl))) {
           issues.add(
             ExpeditionIssue(
               ExpeditionIssueKind.pointSourceInvalid,

@@ -4,6 +4,7 @@ import 'package:explorador_marte/data/models/expedition_model.dart';
 import 'package:explorador_marte/data/repositories/expedition_repository_impl.dart';
 import 'package:explorador_marte/domain/entities/expedition.dart';
 import 'package:explorador_marte/domain/entities/geo_coordinate.dart';
+import 'package:explorador_marte/domain/entities/planning_region.dart';
 import 'package:explorador_marte/domain/entities/rover.dart';
 import 'package:explorador_marte/domain/errors/expedition_failure.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -95,10 +96,145 @@ Matcher failure(ExpeditionFailureKind kind) =>
 void main() {
   late FakeDataSource source;
   late ExpeditionRepositoryImpl repo;
+  Future<PlanningRegion> regionFor(RoverId rover) async => PlanningRegion(
+    rover: rover,
+    bounds: GeoBounds(south: 18.4, north: 18.5, west: 77.4, east: 77.5),
+  );
 
   setUp(() {
     source = FakeDataSource();
-    repo = ExpeditionRepositoryImpl(source);
+    repo = ExpeditionRepositoryImpl(source, loadPlanningRegion: regionFor);
+  });
+
+  group('AC07 repository write boundary', () {
+    final points = draft().points;
+    final cases = [
+      ('blank name', '   ', points, ExpeditionIssueKind.nameEmpty),
+      ('long name', '🚀' * 81, points, ExpeditionIssueKind.nameTooLong),
+      (
+        'one point',
+        'Ruta',
+        points.take(1).toList(),
+        ExpeditionIssueKind.tooFewPoints,
+      ),
+      (
+        '201 points',
+        'Ruta',
+        List.filled(201, points.first),
+        ExpeditionIssueKind.tooManyPoints,
+      ),
+      (
+        'outside region',
+        'Ruta',
+        [
+          points.first,
+          ExpeditionPoint(coordinate: GeoCoordinate(latitude: 0, longitude: 0)),
+        ],
+        ExpeditionIssueKind.pointOutsideRegion,
+      ),
+      (
+        'control in source ID',
+        'Ruta',
+        [
+          points.first,
+          ExpeditionPoint(
+            coordinate: points.last.coordinate,
+            sourceWaypointId: '\x00P',
+          ),
+        ],
+        ExpeditionIssueKind.pointSourceInvalid,
+      ),
+    ];
+    for (final (label, name, route, issue) in cases) {
+      test('$label is rejected before create and update writes', () async {
+        var writes = 0;
+        source.onInsert = (_) async {
+          writes++;
+          return record();
+        };
+        source.onUpdate = (_) async {
+          writes++;
+          return record();
+        };
+        ExpeditionDraft input(int? id) => ExpeditionDraft(
+          id: id,
+          name: name,
+          rover: RoverId.perseverance,
+          points: route,
+        );
+        final rejected = isA<ExpeditionFailure>()
+            .having((f) => f.kind, 'kind', ExpeditionFailureKind.validation)
+            .having(
+              (f) => f.issues.map((i) => i.kind),
+              'issues',
+              contains(issue),
+            );
+        await expectLater(
+          repo.create(input(null), nowUtc: now),
+          throwsA(rejected),
+        );
+        await expectLater(
+          repo.update(input(1), nowUtc: now),
+          throwsA(rejected),
+        );
+        expect(writes, 0);
+      });
+    }
+    for (final size in [2, 200]) {
+      test('accepts $size ordered points and normalizes valid text', () async {
+        final route = List.generate(
+          size,
+          (i) => ExpeditionPoint(
+            coordinate: GeoCoordinate(
+              latitude: 18.4 + i / 10000,
+              longitude: 77.45,
+            ),
+            label: ' Punto $i ',
+          ),
+        );
+        final name = '🚀' * 80;
+        var writes = 0;
+        source.onInsert = (r) async {
+          writes++;
+          expect(r.name, name);
+          expect(
+            r.points.map((p) => p.label),
+            List.generate(size, (i) => 'Punto $i'),
+          );
+          expect(
+            r.points.map((p) => p.latitude),
+            route.map((p) => p.coordinate.latitude),
+          );
+          return record();
+        };
+        await repo.create(
+          ExpeditionDraft(
+            name: ' $name ',
+            rover: RoverId.perseverance,
+            points: route,
+          ),
+          nowUtc: now,
+        );
+        expect(writes, 1);
+      });
+    }
+
+    test('unavailable authoritative region does not write', () async {
+      var writes = 0;
+      source.onInsert = (_) async {
+        writes++;
+        return record();
+      };
+      final unavailable = ExpeditionRepositoryImpl(
+        source,
+        loadPlanningRegion: (_) async => throw StateError('missing snapshot'),
+      );
+      await expectLater(
+        unavailable.create(draft(), nowUtc: now),
+        throwsA(failure(ExpeditionFailureKind.storage)),
+      );
+      expect(writes, 0);
+    });
   });
 
   group('storage translation', () {
