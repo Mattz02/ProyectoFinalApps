@@ -177,6 +177,14 @@ final class RoverMapViewportMath {
   }
 }
 
+/// Called in planning mode with the tapped coordinate. When the tap hit a
+/// historical waypoint, [snappedWaypoint] is that waypoint and [coordinate]
+/// is its exact source coordinate.
+typedef PlanningTapCallback = void Function(
+  GeoCoordinate coordinate,
+  RoverWaypoint? snappedWaypoint,
+);
+
 /// Interactive schematic Mars rover map with cached geometry and inverse tap
 /// projection via [TransformationController.toScene].
 class RoverMap extends StatefulWidget {
@@ -188,6 +196,9 @@ class RoverMap extends StatefulWidget {
     this.onCoordinateTapped,
     this.onShowCoincidentInList,
     this.controller,
+    this.plannedRoute = const <GeoCoordinate>[],
+    this.planningMode = false,
+    this.onPlanningTap,
   });
 
   final RoverRegion region;
@@ -196,6 +207,16 @@ class RoverMap extends StatefulWidget {
   final ValueChanged<GeoCoordinate>? onCoordinateTapped;
   final VoidCallback? onShowCoincidentInList;
   final TransformationController? controller;
+
+  /// Hypothetical expedition route drawn above the historical layers as a
+  /// dashed line with numbered markers. Empty by default.
+  final List<GeoCoordinate> plannedRoute;
+
+  /// When true and [onPlanningTap] is set, a tap (never a drag or pinch,
+  /// which the gesture arena assigns to the [InteractiveViewer]) proposes a
+  /// new expedition point instead of selecting a waypoint.
+  final bool planningMode;
+  final PlanningTapCallback? onPlanningTap;
 
   @override
   State<RoverMap> createState() => RoverMapState();
@@ -313,6 +334,20 @@ class RoverMapState extends State<RoverMap> {
       }
     }
 
+    final planningTap = widget.planningMode ? widget.onPlanningTap : null;
+    if (planningTap != null) {
+      hits.sort((a, b) => a.distancePx.compareTo(b.distancePx));
+      final snapped = hits.isEmpty ? null : hits.first.waypoint;
+      final coordinate = snapped?.coordinate ?? tappedCoord;
+      if (coordinate == null) return;
+      setState(() {
+        _lastTappedCoordinate = null;
+        _coincidentCandidates = const <RoverWaypoint>[];
+      });
+      planningTap(coordinate, snapped);
+      return;
+    }
+
     if (hits.isNotEmpty) {
       hits.sort((a, b) => a.distancePx.compareTo(b.distancePx));
       final closest = hits.first;
@@ -379,10 +414,15 @@ class RoverMapState extends State<RoverMap> {
                 final sceneCache = _ensureSceneCache(size);
                 final margin = math.max(size.width, size.height) * 0.6;
 
+                final planning =
+                    widget.planningMode && widget.onPlanningTap != null;
                 return Semantics(
-                  label:
-                      'Mapa esquemático de ${widget.region.rover.name}, $regionTitle. '
-                      'Arrastra para desplazar, pellizca o usa la rueda para ampliar y toca un punto para ver detalles.',
+                  label: planning
+                      ? 'Mapa de planificación de ${widget.region.rover.name}, $regionTitle, '
+                            'con ${widget.plannedRoute.length} puntos de expedición. '
+                            'Toca para añadir un punto; arrastra o pellizca para mover el mapa sin añadir puntos.'
+                      : 'Mapa esquemático de ${widget.region.rover.name}, $regionTitle. '
+                            'Arrastra para desplazar, pellizca o usa la rueda para ampliar y toca un punto para ver detalles.',
                   child: Container(
                     color: ExplorerTheme.background,
                     child: Stack(
@@ -434,6 +474,19 @@ class RoverMapState extends State<RoverMap> {
                             ),
                           ),
                         ),
+                        if (widget.plannedRoute.isNotEmpty)
+                          Positioned.fill(
+                            child: IgnorePointer(
+                              child: CustomPaint(
+                                key: const ValueKey('planned-route-overlay'),
+                                painter: _PlannedRoutePainter(
+                                  mathModel: sceneCache.math,
+                                  route: widget.plannedRoute,
+                                  transformListenable: _controller,
+                                ),
+                              ),
+                            ),
+                          ),
                         Positioned(
                           top: 4,
                           left: 8,
@@ -512,6 +565,8 @@ class RoverMapState extends State<RoverMap> {
             coincidentCandidates: _coincidentCandidates,
             onSelectCandidate: widget.onWaypointSelected,
             onShowCoincidentInList: widget.onShowCoincidentInList,
+            showPlannedRoute:
+                widget.plannedRoute.isNotEmpty || widget.planningMode,
           ),
         ],
       ),
@@ -525,12 +580,14 @@ class _MapFooter extends StatelessWidget {
     required this.coincidentCandidates,
     required this.onSelectCandidate,
     required this.onShowCoincidentInList,
+    this.showPlannedRoute = false,
   });
 
   final GeoCoordinate? lastTappedCoordinate;
   final List<RoverWaypoint> coincidentCandidates;
   final ValueChanged<RoverWaypoint> onSelectCandidate;
   final VoidCallback? onShowCoincidentInList;
+  final bool showPlannedRoute;
 
   @override
   Widget build(BuildContext context) {
@@ -565,6 +622,13 @@ class _MapFooter extends StatelessWidget {
                 label: 'Seleccionado',
                 isRing: true,
               ),
+              if (showPlannedRoute)
+                const _LegendItem(
+                  color: ExplorerTheme.plannedRoute,
+                  label: 'Expedición planificada (hipotética)',
+                  isLine: true,
+                  isDashed: true,
+                ),
               if (lastTappedCoordinate != null)
                 Text(
                   'Toque: ${lastTappedCoordinate!.latitude.toStringAsFixed(4)}°, '
@@ -618,17 +682,32 @@ class _LegendItem extends StatelessWidget {
     required this.label,
     this.isLine = false,
     this.isRing = false,
+    this.isDashed = false,
   });
 
   final Color color;
   final String label;
   final bool isLine;
   final bool isRing;
+  final bool isDashed;
 
   @override
   Widget build(BuildContext context) {
     final Widget symbol;
-    if (isLine) {
+    if (isLine && isDashed) {
+      symbol = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < 3; i++)
+            Container(
+              width: 4,
+              height: 3,
+              margin: const EdgeInsets.only(right: 1),
+              color: color,
+            ),
+        ],
+      );
+    } else if (isLine) {
       symbol = Container(
         width: 14,
         height: 3,
@@ -1056,6 +1135,99 @@ class _WaypointsOverlayPainter extends CustomPainter {
         oldDelegate.selectedWaypointId != selectedWaypointId ||
         oldDelegate.tappedCoordinate?.latitude != tappedCoordinate?.latitude ||
         oldDelegate.tappedCoordinate?.longitude != tappedCoordinate?.longitude;
+  }
+}
+
+/// Draws the hypothetical expedition as a dashed polyline with numbered
+/// markers in screen space, so marker size and labels stay legible at any
+/// zoom. Each straight on-screen segment is a display of the local
+/// projection, not a modeled terrain path.
+class _PlannedRoutePainter extends CustomPainter {
+  _PlannedRoutePainter({
+    required this.mathModel,
+    required this.route,
+    required this.transformListenable,
+  }) : super(repaint: transformListenable);
+
+  final RoverMapViewportMath mathModel;
+  final List<GeoCoordinate> route;
+  final TransformationController transformListenable;
+
+  static const double _markerRadius = 10.0;
+  static const double _dash = 7.0;
+  static const double _gap = 5.0;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final matrix = transformListenable.value;
+    final screen = <Offset>[
+      for (final point in route) mathModel.geoToScreen(point, matrix),
+    ];
+
+    final casing = Paint()
+      ..color = ExplorerTheme.background.withValues(alpha: 0.85)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 5.0
+      ..strokeCap = StrokeCap.round;
+    final line = Paint()
+      ..color = ExplorerTheme.plannedRoute
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.4
+      ..strokeCap = StrokeCap.round;
+    for (var i = 0; i + 1 < screen.length; i++) {
+      _drawDashed(canvas, screen[i], screen[i + 1], casing);
+      _drawDashed(canvas, screen[i], screen[i + 1], line);
+    }
+
+    final fill = Paint()..color = ExplorerTheme.plannedRoute;
+    final ring = Paint()
+      ..color = ExplorerTheme.background
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.0;
+    for (var i = 0; i < screen.length; i++) {
+      final center = screen[i];
+      if (center.dx < -_markerRadius ||
+          center.dy < -_markerRadius ||
+          center.dx > size.width + _markerRadius ||
+          center.dy > size.height + _markerRadius) {
+        continue;
+      }
+      canvas.drawCircle(center, _markerRadius, fill);
+      canvas.drawCircle(center, _markerRadius, ring);
+      final label = TextPainter(
+        text: TextSpan(
+          text: '${i + 1}',
+          style: TextStyle(
+            color: ExplorerTheme.background,
+            fontSize: i + 1 >= 100 ? 8.0 : 10.5,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+        textScaler: TextScaler.noScaling,
+      )..layout();
+      label.paint(canvas, center - Offset(label.width / 2, label.height / 2));
+    }
+  }
+
+  void _drawDashed(Canvas canvas, Offset from, Offset to, Paint paint) {
+    final delta = to - from;
+    final length = delta.distance;
+    if (!length.isFinite || length == 0) return;
+    final direction = delta / length;
+    // Bound work for extreme zoom levels; long dashes are still readable.
+    final step = math.max(_dash + _gap, length / 400);
+    final dash = step * _dash / (_dash + _gap);
+    for (var start = 0.0; start < length; start += step) {
+      final end = math.min(start + dash, length);
+      canvas.drawLine(from + direction * start, from + direction * end, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _PlannedRoutePainter oldDelegate) {
+    return !identical(oldDelegate.mathModel, mathModel) ||
+        !identical(oldDelegate.route, route);
   }
 }
 
