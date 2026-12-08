@@ -1,0 +1,19 @@
+# Tareas y ownership propuestos
+
+No autorizan implementación. La base para **cada** contrato futuro será el SHA verificado al delegar (no el SHA histórico M00 por defecto). Un escritor por checkout. Las ramas/worktrees separados se aprueban y revisan; no sustituyen aislamiento de sistema. Revisión sin escritura puede ocurrir en paralelo si no lee árboles inestables.
+
+| Tarea / depende de | IDs | Escritor exclusivo (grupo a cerrar en lista de archivos exactos antes de asignar) | Gate y evidencia |
+|---|---|---|---|
+| T00 / — | M00 | Mission Control: `.gitignore`, `docs/`, `spec/` según este hito | Consistencia, auditorías, revisión humana; sin cambios de producto |
+| T01 / T00 aprobado | AC20 | Mission Control: `pubspec.yaml`, `pubspec.lock`, `.env.example`, `docs/toolchain.md`; Release Docs: solo borrador de `.github/workflows/ci.yml` cuando se autorice (secuencial o checkout aparte) | Versiones reales, lockfile considerado en diff revisado, PR/CI, límites de herramientas; sin cambiar Android/Linux por reflejo |
+| T02-C / T01 | F01/F06, AC01–03/11 | Domain Persistence: contratos/entidades de rover en `lib/domain/{repositories,entities,usecases,errors}/`; Architect revisa | Contrato de región/fallos congelado; QA deriva tests sin inspeccionar implementación |
+| T02 / T02-C (inventario puede empezar con autorización de T01) | F01/F06, AC01–03/11 | Planetary Data: assets rover/manifiesto, `docs/data_provenance.md`, `scripts/` de ingestión, `lib/data/parsers/`, `rover_*` en `lib/data/{models,datasources,repositories}/` | Pares de archivos y convenciones verificados, repro de adquisición, tests de parser/manifiesto |
+| T03 / T02-C para geometría, T02 para mapa real | F02/F06, AC04 | Planetary Data: exclusivamente `lib/domain/services/geometry/`; Flutter UI después: adaptación a píxeles y gestos en `lib/presentation/widgets/` | Ensayo y tests independientes, sin esperar ráster opcional |
+| T04 / T02,T03 | F01–03/F06–07, AC01–04/11/21 | Flutter UI: páginas, ViewModels, tema y estado en `lib/presentation/`; Mission Control únicamente `lib/main.dart` en integración autorizada, después de la UI | Dos regiones, recuperación, mapa/lista accesibles |
+| T05 / T03,T04 | F04, AC05–07 | Domain Persistence: entidades, validadores y casos de expediente en `lib/domain/{entities,repositories,usecases,errors}/`, **sin** editar geometría; Flutter UI: editor dentro de presentación tras congelar contrato | Suma de tramos, validación, reordenar/deshacer; pruebas independientes |
+| T06 / T05 | F05, AC08–12 | Domain Persistence: `lib/data/database/` y solo `expedition_*` en `lib/data/{models,datasources,repositories}/`; Flutter UI: guardados/editor, secuenciado por contrato | Transacciones, rollback, reinicio DB y flujo APK offline |
+| T07 / P0 verde | F08–13, AC13–19 | Solo recontratar archivos exactos por capacidad; no abrir P2 | F10 y mejora visual demostrable antes de stretch |
+| T08 / desde T02–03, cierre tras T06 | AC12/20/21 + rúbrica | QA: únicamente `test/` e `integration_test/`, incluido test de capas; Security Reviewer solo lectura; Mission Control consolida resultados | Tests, cobertura, Android offline, experimento, seguridad, CI verde |
+| T09 / T08 | Release | Release Docs: entregables asignados de documentación, sin editar archivos M00 en paralelo; humano decide tag y publicación | Investigación, APK+SHA, grabación, defensa, comprobación de permisos |
+
+Antes de cada escritura: emitir ID, rama/base, archivos exactos, permisos mínimos, contratos, evidencia y stop conditions (fallo de gate, cuotas, solapamiento, datos/CRS/licencia dudosos, cambio de alcance). QA tiene ownership de todos los tests compartidos: el implementador ejecuta pruebas acordadas, no suaviza assertions. Architect y Security Reviewer son de lectura. Revisiones y experimentos se ordenan por dependencias; no lanzar todos los perfiles por cuota. Nada de commit, push o merge sin aprobación humana.

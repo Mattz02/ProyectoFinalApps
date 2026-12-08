@@ -14,8 +14,7 @@
   por sí mismo un aviso de licencias. La firma del APK candidato es de
   depuración académica, no de producción.
 - **Equipo:** [propuesta](propuesta.md), historial y PRs registran
-  decisiones y aportaciones. Confirmar la modalidad y atribución final
-  con el supervisor.
+  decisiones y aportaciones.
 
 Este documento aporta atribución, **no concede una licencia**. Antes
 de publicar `v1.0`, el titular debe elegir la licencia del código y

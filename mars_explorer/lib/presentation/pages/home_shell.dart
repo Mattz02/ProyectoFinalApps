@@ -35,6 +35,7 @@ class _HomeShellState extends State<HomeShell> {
       floatingActionButton: _index == 0
           ? FloatingActionButton.extended(
               key: const ValueKey('plan-from-explorer'),
+              heroTag: 'plan-from-explorer',
               tooltip: 'Planificar una expedición en la región visible',
               onPressed: () => openExpeditionEditor(context, rover: rover),
               icon: const Icon(Icons.add_road),
