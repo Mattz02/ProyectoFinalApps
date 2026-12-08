@@ -134,6 +134,30 @@ export 'package:explorador_marte/data/bad.dart';
       }
     });
 
+    test('keeps SQLite packages outside presentation', () {
+      final rejected = [
+        "import 'package:sqflite/sqflite.dart';",
+        "export 'package:sqflite_common/sqlite_api.dart';",
+        "import 'package:provider/provider.dart' "
+            "if (dart.library.io) 'package:sqflite_android/sqflite_android.dart';",
+      ];
+      for (final directive in rejected) {
+        final issues = checkArchitecture({
+          'lib/presentation/pages/page.dart': directive,
+        }, packageName: packageName);
+        expect(issues, hasLength(1), reason: directive);
+      }
+
+      final allowed = checkArchitecture({
+        'lib/presentation/pages/page.dart':
+            "import 'package:provider/provider.dart';",
+        'lib/data/database/app_database.dart':
+            "import 'package:sqflite/sqflite.dart';",
+        'lib/main.dart': "import 'package:sqflite/sqflite.dart';",
+      }, packageName: packageName);
+      expect(allowed, isEmpty);
+    });
+
     test('rejects presentation importing or exporting data', () {
       final cases = <Map<String, String>>[
         {

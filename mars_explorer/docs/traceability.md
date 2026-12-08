@@ -1,6 +1,17 @@
 # Trazabilidad
 
-Los nombres de tests nuevos y paths de implementación son **propuestos**, no pruebas existentes. Una celda «—» indica ausencia de PR/commit/evidencia en esa fila. AC de producto en [BDD](../spec/scenarios.md).
+AC de producto en [BDD](../spec/scenarios.md). Las tablas inferiores preservan
+la trazabilidad histórica tomada en M00–M06; para el candidato actual prevalece
+el siguiente delta. Véase la [matriz de rúbrica final](../evidencias/M09-checklist-defensa.md).
+
+| Requisito | Casos y prueba real | Implementación / revisión | Evidencia / estado |
+|---|---|---|---|
+| F01–F07 | AC01–12,21; pruebas de Explorer, editor, repositorio y SQLite | PR #1–#3, baseline integrado `2d626df` | [Smoke P0 histórico](../evidencias/M09-smoke-release-p0.md); SQLite **15/15** reejecutado en AVD durante el ciclo M07. La regresión host **185/185** incluye AC04 con oráculo independiente tras pan/zoom/resize, libre y ajustado al waypoint. |
+| F10 | AC15: `mission_budget_test.dart`, `mission_budget_precision_test.dart`, `expedition_editor_page_test.dart` | Dominio puro `calculate_mission_budget.dart`; Provider y formulario de sesión; `52a028d` | RED por contrato ausente → GREEN sin cambiar el parche. Igualdad, exceso, reserva, entradas inválidas, desbordamiento numérico y modificación de ruta. |
+| F10 | AC16: `compare_expeditions_test.dart`, `expeditions_page_test.dart` | `compare_expeditions.dart`, `expedition_comparison_page.dart`; `52a028d` | A/B distintos, región común, delta con signo, selector excluye otras regiones, estimación se retira al invalidar supuestos; 360×640 a 2×. |
+| NFR06 | `integration_test/expedition_performance_test.dart`; observación fría con UIAutomator | [Resultados y límites](../evidencias/M09-release-local.md) | 5 arranques observados, perfil pan/zoom y 2/20/200; jank en AVD software; no se afirma objetivo ~3 s. |
+| NFR07 | AC20: `architecture_test.dart`, formato, análisis, cobertura y APK release | `f3d1cfa`, `52a028d` | Arquitectura 13/13, host 185/185, cuatro snapshots verificados sin red; CI de M07 no ejecutado. |
+| F08–F09, F11–F16 | AC13–14, AC17–19 según corresponda | No implementados | F08: [decisión científica](../evidencias/M07-factibilidad-mapa-base.md). La tarea experimental AC19 no compromete F13. |
 
 | Requisito | AC | Prueba/caso previsto | Implementación prevista | PR/commit | Evidencia / estado |
 |---|---|---|---|---|---|
@@ -36,9 +47,9 @@ Resultados locales, pendientes de revisión humana y CI del SHA correctivo. [Com
 | Ciclo y proceso (20) | M00, M08; aprobación antes del código | Propuesta, AGENTS, spec/BDD/plan/tareas, PR pequeños, bitácora con ≥3 errores reales corregidos | — | Borradores M00; revisión, trazas de PR y más evidencia pendientes |
 | Funcionalidad/arquitectura (20) | AC01–12/21 | [Arquitectura](arquitectura.md), fronteras y flujo persistente, pruebas de sustitución | — | Diseño; no app de Marte todavía |
 | Calidad/automatización (15) | AC20 y AC12 | Evidencia roja/verde/refactor, formato, linter, cobertura, full-flow, CI por PR, APK y protección de rama | — | Scaffold verificado; resto pendiente |
-| Agentes/interoperabilidad (15) | M01 y M08 | `docs/mcp.md`, `docs/agent_evaluation.md`, runs controlados y revisión humana | `c121c07` (perfiles) | [Informe previo](../evidencias/multi-agent-environment-report.md) y [bitácora](bitacora_ia.md): invocaciones reales, sin evaluación controlada |
+| Agentes/interoperabilidad (15) | M01 y M08 | `docs/mcp.md`, `docs/agent_evaluation.md`, runs controlados y revisión humana | `c121c07` (perfiles), `94a2e9b`, `0f68783` (lanzador y preflight) | [Informe previo](../evidencias/multi-agent-environment-report.md), [bitácora](bitacora_ia.md) y [evaluación independiente](agent_evaluation.md): ambas entregas 30/30, arquitectura y mantenibilidad 4/4; A 51 s frente a B 388 s. Hipótesis de mejora por orquestación no respaldada en esta tarea. Sin ensayo controlado de la skill. |
 | Seguridad (10) | M08/09 | [Plan de amenazas](seguridad.md), `.env.example`, revisión dependencias/secretos/permiso, validación, pruebas de controles | [PR #1](https://github.com/Mattz02/ProyectoFinalApps/pull/1) | Supervisor instala el workflow y hace push manual; el agente respeta las denegaciones correspondientes sin ampliar permisos. Sin garantía de sandbox ni hardening completo. |
-| Investigación (10) | M02/03/08 | `docs/investigacion.md`: CRS, Haversine, proyección, pruebas independientes y límites, resultados/PR reales | — | Hipótesis definidas; faltan datos/resultados |
+| Investigación (10) | M02/03/08 | `docs/investigacion.md`: CRS, Haversine, proyección, pruebas independientes y límites; experimento pareado de orquestación con holdout independiente | PR #1–#2 (geometría), `52a028d` (F10), `0f68783` (evaluación) | Cotejos analíticos en `test/domain/mars_geometry_test.dart`; decisión F08; resultados y limitaciones del experimento en [investigación](investigacion.md) y [evaluación](agent_evaluation.md). No se afirma validación de terreno ni generalización del experimento. |
 | Documentación/defensa (10) | M09 | README y créditos, retrospectiva, release v1.0, presentación/demo/respaldos, defensa individual | — | No entregados |
 | Acceso, equipo, licencias | M00/M01 y M09 | Repo público o acceso profesor; commits/PR/revisiones auténticos, o modalidad solo aprobada; licencia del producto y términos de terceros | — | Acceso, modalidad y derechos no verificados |
 

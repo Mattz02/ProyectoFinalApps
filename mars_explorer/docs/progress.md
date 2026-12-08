@@ -1,6 +1,70 @@
 # Progreso
 
-## Estado actual — revisión correctiva M05/M06
+## Candidato local y recuperación M07–M09 — 7 dic. 2026 UTC
+
+- **`READY_FOR_REVIEW` local para F10; M08/M09 no `DONE`.** Rama
+  `feat/m07-mission-budget`, base integrada `2d626df`. Correcciones
+  `f3d1cfa`, app `52a028d`. Se recuperó la preparación desde el checkout
+  original sin modificar ese checkout, su rama, stash ni historial.
+- **Respaldo antes de cambios:** verificación SHA-256 del release P0 como
+  `mars-release-backup/MarsExplorer-P0-2d626df-release.apk`. Candidato M07
+  y manifiestos de hashes en ese mismo directorio persistente. No publicado.
+- **Recuperado:** cuatro parches comprobados y aplicados, incluido CI raíz;
+  parche AC15 byte a byte y RED real (fallo de compilación antes del caso
+  de uso). AC16 tuvo RED inicial y GREEN. F10: simulador, comparador, pruebas
+  de interacción y semántica. F08 conserva retícula. El host denegó editar
+  los perfiles; se verificaron los tres IDs Go y se invocaron explícitamente
+  sin modificar perfiles, permisos ni usar Gemini.
+- **[Evidencia nueva](../evidencias/M09-release-local.md):** 185/185 host,
+  13/13 arquitectura, análisis y formato limpios; 15/15 SQLite Android.
+  LCOV 88,0 % global / 94,6 % dominio. Cuatro hashes válidos en checkout
+  y APK release instalado. Smoke offline completo con AC15/AC16, cinco
+  arranques observados y cuatro cargas profile. TalkBack parcial en AVD:
+  foco visible y servicio activo, sin audio ni recorrido completo. No
+  extrapolar objetivo de rendimiento o accesibilidad a hardware.
+- **[M08 experimento](agent_evaluation.md):** protocolo y alternativa
+  aprobados. Custodia externa del holdout (hash y 30 casos), paquetes
+  idénticos, instancias autenticadas y canarios efectivos aprobados.
+  Primera ejecución: ambos se detuvieron al listar `/task` (8 s y 9 s).
+  Repetición autorizada: A produjo código y su smoke público pasó (73 s);
+  B delegó a los dos especialistas pero paró al denegarse a QA la lectura
+  del manifiesto público `SHA256SUMS` (188 s); esa primera solución
+  queda en cuarentena. En la corrida posterior `rerun-02`, los cuatro
+  roles pasaron los canarios exhaustivos; A (51 s) y B (388 s)
+  entregaron implementaciones y el wrapper público pasó en ambos.
+  Entregas anónimas selladas y verificados los manifiestos externo e
+  interno. No se accedió al holdout ni a la identidad de cada archivo.
+- **Siguientes gates:** el supervisor transfiere solo los cuatro archivos
+  sellados al portátil, ejecuta el holdout y comunica resultados por
+  identificador anónimo. En paralelo: [revisión del candidato](cierre_m07.md),
+  CI del nuevo SHA, derechos/licencia, validación física y
+  grabación de presentación según [guion](../evidencias/M09-checklist-defensa.md).
+  No publicar, aprobar ni fusionar automáticamente.
+- **Checkpoint 8 dic. 00:26 UTC (7 dic. 19:26 Ecuador):** rama
+  `feat/m07-mission-budget`, head `20738c0`, árbol limpio, 12 commits por
+  delante de `origin/main` (`2d626df`); sin PR M07. El código de la app
+  sigue idéntico al del APK verificado. La última corrida M08 terminó
+  antes de agotarse la cuota de OpenAI: A 51 s y B 388 s, exit 0, sin
+  eventos de cuota o error en los logs; las entregas selladas y su
+  manifiesto de evidencia volvieron a verificar sus hashes. No hay
+  procesos experimentales activos. Verificado por `opencode-go/glm-5.4`
+  como Mission Control temporal, sin cambiar perfiles ni repetir pruebas
+  de la app. `main` remoto sigue protegida en `2d626df`.
+- **M08 cerrado (8 dic. 2026):** el supervisor evaluó a ciegas las dos
+  entregas en un equipo separado y autorizó revelar el mapa. A =
+  `submission-6e74d46cb2b526db`, B = `submission-16a49a1e5cba5d06`.
+  Ambas: 30/30 y 30/30 en el holdout, arquitectura 4/4 y
+  mantenibilidad 4/4, sin defectos reproducibles. La hipótesis de mayor
+  corrección con orquestación **no se sostuvo** en esta tarea; A tardó
+  51 s y B 388 s. En esta máquina se volvieron a verificar los
+  manifiestos de ambas entregas y la identidad de los cinco archivos
+  base. El experimento no se repitió. Ninguna entrega se integra en la
+  aplicación. Limitaciones y consumo: [evaluación](agent_evaluation.md).
+- **Pendiente externo:** revisión independiente y CI del PR de M07,
+  modalidad y atribución con el docente, licencia y derechos de
+  redistribución, publicación autorizada de `v1.0`, grabación y defensa.
+
+## Histórico — revisión correctiva M05/M06
 
 - **Actualizado:** 2026-12-07 UTC. **Estado del delta: `READY_FOR_REVIEW` local**, no `DONE`. Rama `fix/m05-m06-completion`, base `9e08ab73`, código verificado hasta `62eaabd`. M07 no iniciado.
 - **F04/F05/F07 — AC07/08/09/21:** correcciones locales de fecha de modificación transaccional, bloqueo de edición y salida durante guardado con actualización de lista, continuidad de foco y entrada por teclado, validación en el repositorio contra la región de la instantánea verificada. Sin cambios de dependencia, esquema o datos.

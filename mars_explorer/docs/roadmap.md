@@ -1,6 +1,12 @@
 # Roadmap — 6 al 8 de diciembre (America/Guayaquil)
 
-La fecha final no se mueve. Los bloques son orden de trabajo, no garantías de entrega. El supervisor aprobó M00 y M01 y autorizó el ciclo M02–M04; M05 requiere otra autorización. Ver [tareas](../spec/tasks.md) y [estado verificable](progress.md).
+La fecha final no se mueve. Los bloques son orden de trabajo, no garantías de
+entrega. M00–M06 figuran como baseline integrado en `2d626df`; M07 agrega
+F10 y deja las demás P1/P2 fuera de alcance. M08 terminó con el experimento
+de orquestación evaluado a ciegas: 30/30 en ambos brazos y 51 s frente a
+388 s; la hipótesis de mejora no se respaldó. M09 conserva el APK P0 y el
+candidato M07 local, pendientes de revisión, CI y publicación autorizadas.
+Ver [tareas](../spec/tasks.md) y [estado verificable](progress.md).
 
 | Día / orden | Hito | Gate de salida |
 |---|---|---|

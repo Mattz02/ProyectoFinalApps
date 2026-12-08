@@ -52,10 +52,12 @@ jobs:
           git diff --exit-code -- pubspec.lock
 
       - name: Verify formatting
-        run: dart format --output=none --set-exit-if-changed lib test scripts
+        run: dart format --output=none --set-exit-if-changed lib test scripts integration_test
 
-      - name: Acquire and validate pinned NASA snapshots
-        run: python3 -B scripts/rover_snapshots.py --fetch
+      - name: Validate tracked pinned NASA snapshots
+        run: |
+          git ls-files --error-unmatch assets/data/perseverance/M20_traverse.json assets/data/perseverance/M20_waypoints.json assets/data/curiosity/MSL_traverse.json assets/data/curiosity/MSL_waypoints.json
+          python3 -B scripts/rover_snapshots.py
 
       - name: Verify architecture
         run: flutter test --no-pub test/architecture_test.dart

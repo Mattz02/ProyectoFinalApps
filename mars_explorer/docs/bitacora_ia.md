@@ -1,5 +1,70 @@
 # Bitácora de IA
 
+## 2026-12-07 UTC — recuperación y F10
+
+- **Mission Control / Sol** recuperó los cuatro parches y el oráculo AC15 del
+  checkout original. `git apply --check` pasó para los cuatro parches; se
+  verificó la igualdad del test con el original y se ejecutó rojo antes del
+  dominio. Arquitecto/Astra propuso comparación con un solo conjunto de supuestos;
+  Planetary Data/`opencode-go/deepseek-v4-pro` verificó el ajuste en píxeles y
+  propuso un oráculo de cartografía; QA/`opencode-go/minimax-m4` invocó
+  `mars-data-testing` y derivó arcos y bordes independientes. Fueron encargos de
+  solo lectura, no brazos del experimento. Optamos por retícula esquemática.
+- **Error real AC16:** Mission Control insertó la acción de comparar dentro
+  de `AlertDialog.actions` en vez de `AppBar.actions`. El widget test no
+  encontró el control y `opencode-go/glm-5.4` señaló el punto exacto en
+  revisión. Se movió a la barra; la regresión usa el acceso real desde la
+  lista y verifica el resultado y la exclusión de otra región.
+- **Error real AC15:** el revisor de seguridad identificó que `0,3 h` al
+  `80 %` de reserva y `0,06 km` a `1 km/h` producía saldo
+  `−1,3877787807814457e−17 h` y un estado incorrecto. Se reprodujo con un
+  test rojo, se estabilizó el cálculo y se añadió un caso cercano que sí
+  excede el límite. Ambos casos pasan en `52a028d`.
+- **Error real de prueba AC04:** el agente comparó objetos `GeoCoordinate`
+  por identidad. El test falló aun ajustando correctamente a `p_1`. Se
+  conservaron el oráculo, ID y tolerancia del punto libre; para el punto
+  ajustado se verifican por separado latitud y longitud exactas.
+- **Verificación:** host 185/185, DTD y hot reload Android por MCP confirmados.
+  Los perfiles históricos siguen intactos: se denegó editar `.opencode/agents`
+  en este worktree. Se comprobaron los modelos Go y se invocaron explícitamente
+  esos especialistas; no se usó Gemini. Falta aprobación humana del código y
+  CI del nuevo SHA. No confundir esta bitácora con el ensayo controlado.
+- **Ensayo M08 (7–8 dic. UTC), con OpenAI y luego con `opencode-go/glm-5.4`
+  como Mission Control tras agotarse la cuota de OpenAI:** el supervisor
+  aprobó protocolo, aislamiento a nivel de herramientas y tres repeticiones
+  pareadas; ninguna se lanzó sin su autorización. **Error real de
+  infraestructura del agente:** la primera política denegó listar la raíz
+  `/task` (8 s y 9 s) y la segunda denegó al QA de B leer el manifiesto
+  público `SHA256SUMS` (A 73 s, B 188 s sin editar). Detección: eventos
+  reales de herramienta y regla de parada del contrato, no opinión del
+  modelo. Corrección: permisos exactos y preflight con fixtures sintéticos
+  para los cuatro roles antes de la tercera corrida; los fallos se
+  conservan por separado. **Otro error del agente:** ejecuté un comando de
+  lectura de directorio con `-F` en un punto de montaje dentro del
+  lanzador; el script lo amplió mientras el canario B todavía corría y
+  terminó con error de sintaxis. Se conservó el log, se verificó con
+  `bash -n` y se comprobó el preflight completo antes de lanzar.
+- **Tercera corrida:** A (Sol) 51 s y B (Sol, Astra y MiniMax M4) 388 s,
+  ambas con implementación y prueba pública, sin errores ni cuota en los
+  logs. Entregas anónimas selladas y verificadas. Consumo por
+  rol, rutas y hashes: [evaluación](agent_evaluation.md). No se integró
+  ninguna solución experimental.
+- **Resultado del supervisor (8 dic. 2026):** evaluó a ciegas las dos
+  entregas en un equipo separado y después autorizó revelar el mapa.
+  A (`submission-6e74d46cb2b526db`) y B (`submission-16a49a1e5cba5d06`)
+  obtuvieron 30/30 en el holdout y en su repetición, 4/4 en
+  arquitectura y 4/4 en mantenibilidad. **La hipótesis de que la
+  orquestación mejora la corrección no se sostuvo** en esta tarea; el
+  agente único fue unas 7,61 veces más rápido. El agente verificó en la
+  máquina experimental los manifiestos de las entregas y la identidad de
+  los cinco archivos base; no ejecutó ni vio el holdout.
+- **Contexto posterior:** sin cambiar perfiles permanentes ni invocar
+  modelos OpenAI agotados, `glm-5.4` verificó los hashes de las entregas
+  selladas y de ambos APK, el estado limpio de la rama y la ausencia de
+  procesos experimentales; actualizó documentación de entrega. No repetió
+  pruebas de la app porque `lib/`, `test/`, Android, assets y lockfile son
+  idénticos al commit del APK verificado.
+
 ## M05/M06 — revisión correctiva, 2026-12-07 UTC
 
 El supervisor autorizó este worktree como editable y los commits locales desde `9e08ab73`; excluyó Antigravity, publicación, merge y M07. Mission Control fue el único escritor. Se pidieron análisis de solo lectura, sin cambios de perfiles ni ejecución de MCP en esta sesión:

@@ -1,5 +1,14 @@
 # MCP Dart/Flutter
 
+**Ciclo M07 (`52a028d`):** `opencode mcp list` confirmó servicio conectado;
+la ayuda del SDK confirmó las capacidades. En el Android AVD debug,
+`dtd listDtdUris` descubrió una instancia, `dtd connect` registró la
+aplicación, y dos llamadas `hot_reload` devolvieron `Hot reload succeeded`.
+Se omitieron las URI locales del registro. Esto verifica el diálogo MCP y
+la recarga del candidato de desarrollo, no reemplaza release, SQLite o CI.
+QA volvió a cargar `mars-data-testing` para derivar oráculos independientes;
+no equivale a un ensayo del efecto de la skill.
+
 Configuración existente en [`opencode.jsonc`](../opencode.jsonc): servidor local `dart-flutter`, comando `["dart","mcp-server"]`. OpenCode es el host; el cliente MCP envía solicitudes por **stdio** al SDK local. DTD y VM Service se usan aparte para inspeccionar o controlar una app en ejecución; MCP no es REST. Se verificó `opencode mcp list` conectado y `dart mcp-server --version` **1.2.2** en la auditoría del 5 dic. 2026.
 
 | Momento | Operación y resultado real | Límite |
