@@ -1,5 +1,14 @@
 # Progreso
 
+## Recuperación de entrega — 8 dic. 2026
+
+- `main` local y remoto coinciden en `dce6c82`; [PR #4](https://github.com/Mattz02/ProyectoFinalApps/pull/4) integrado y [CI de main](https://github.com/Mattz02/ProyectoFinalApps/actions/runs/47969451938) verde. La aplicación, configuración Android, assets y lockfile no difieren de `52a028d`.
+- Los dos APK se verificaron contra sus manifiestos y hashes independientes y se copiaron fuera de Git a `~/MarsExplorer-Presentacion/APK`. El respaldo privado reconstruido está en `~/MarsExplorer-Recovery/mars-release-backup`. Se preservaron Trash, recuperación original, worktrees y stash.
+- Android 17/AVD `Medium_Phone_API_37.0`: ventana de escritorio comprobada en X11. APK M07: detalle de Perseverance, cambio a Curiosity, guardado de dos rutas de 3 puntos, simulación, comparación, cierre/reapertura sin red, renombrar y editar una tercera ruta y cancelar/confirmar su eliminación. Se conservaron las dos rutas de referencia. No se repitió la prueba visual de zoom ni la verificación de TalkBack.
+- Desde `main` pasaron `flutter pub get --offline --enforce-lockfile`, build Android debug y `flutter run --no-pub --no-resident -d emulator-5554`. Se reinstaló M07 después. No son mediciones nuevas de rendimiento ni un nuevo ensayo M08.
+- Linux no apto para entrega: `fix/linux-sqlite` parte de `dce6c82`, sin cambios; el entorno denegó editar el `main.dart` de ese worktree. El sistema tiene `libsqlite3-0`, pero no se añadió ni verificó un adaptador FFI. No se cambió el código Android.
+- [Guía](GUIA_EJECUCION_DEMO.md) y [auditoría](AUDITORIA_ENTREGA.md) preparadas para revisión humana. La acreditación, publicación de `v1.0`, licencia y redistribución requieren decisión humana. No se hizo push, merge ni publicación.
+
 ## Candidato local y recuperación M07–M09 — 7 dic. 2026 UTC
 
 - **`READY_FOR_REVIEW` local para F10; M08/M09 no `DONE`.** Rama
