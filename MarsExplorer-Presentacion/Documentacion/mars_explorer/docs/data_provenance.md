@@ -1,0 +1,34 @@
+# Instantáneas NASA/JPL — M02
+
+Los cuatro archivos originales se descargaron el **6 de diciembre de 2026 UTC** desde `mars.nasa.gov` con HTTPS y límite de tamaño; cada respuesta fue HTTP 200, `application/json`. El [manifiesto](../assets/manifest.json) contiene URL, fecha de adquisición, bytes, SHA-256 y conteos exactos. La etiqueta de la app es fecha de adquisición, no fecha de observación ni garantía de datos en vivo.
+
+| Rover | Configuración oficial | Recorrido original | Puntos originales |
+|---|---|---|---|
+| Perseverance / Jezero | [MMGIS M20](https://mars.nasa.gov/maps/location/api/configure/get?mission=M20) | [559 LineString](https://mars.nasa.gov/mmgis-maps/M20/Layers/json/M20_traverse.json), 36 661 vértices; sols 14–2022 | [708 Point](https://mars.nasa.gov/mmgis-maps/M20/Layers/json/M20_waypoints.json), sols 13–2022 |
+| Curiosity / Gale–Mount Sharp | [MMGIS MSL](https://mars.nasa.gov/maps/location/api/configure/get?mission=MSL) | [1 320 LineString + 1 MultiLineString](https://mars.nasa.gov/mmgis-maps/MSL/Layers/json/MSL_traverse.json), 1 325 segmentos, 27 052 vértices; sin sol por tramo | [1 394 Point](https://mars.nasa.gov/mmgis-maps/MSL/Layers/json/MSL_waypoints.json), sols 3–5093 |
+
+Son los originales de MMGIS, **no un reemplazo PDS**. Las tablas PDS se usaron únicamente como controles independientes. No se distribuyen las tablas de control, los PDF, las fotos referenciadas ni una imagen como fondo.
+
+## Convenciones y controles cruzados
+
+- El orden de una posición es `[longitud este, latitud planetocéntrica, z]`, en grados para los dos primeros componentes. Todas las posiciones `Point` coincidieron con sus campos `lon`/`lat`. Todas las longitudes observadas ya están en el intervalo canónico `[-180,180)`. No se reproyectaron ni se redondearon los archivos originales.
+- **M20:** [SIS Mars 2020 Rover PLACES](https://pds-geosciences.wustl.edu/m2020/urn-nasa-pds-mars2020_rover_places/document/Mars2020_Rover_PLACES_PDS_SIS.pdf), §§3.9 y 5; [best_tactical.csv](https://pds-geosciences.wustl.edu/m2020/urn-nasa-pds-mars2020_rover_places/data_localizations/best_tactical.csv), SHA `9da19e4f70287fe0d33ba716ff2169c10447c30c7a048583f730e4155226cde9`. Al cotejar `site/drive` con registros `ROVER`, **569/569** coincidencias quedaron bajo `1e-5°` en ambos ejes, con máximo `1.55e-7°`; las latitudes planetodéticas no coinciden. El [kernel NAIF de aterrizaje](https://naif.jpl.nasa.gov/pub/naif/MARS2020/kernels/fk/m2020_tp_ops210303_iau2000_v1.tf) respalda el signo este. El encabezado de la trayectoria dice `CRS84`: no se adopta como datum terrestre.
+- **MSL:** [SIS JPL PLACES](https://planetarydata.jpl.nasa.gov/img/data/msl/msl_places/document/PLACES_PDS_SIS.pdf), §§3.9 y 5; [localized_pos.csv](https://planetarydata.jpl.nasa.gov/img/data/msl/msl_places/data_localizations/localized_pos.csv), SHA `29f576a9c61a591461b6fd264134e07c13c67136e3d8b9276ffeb589b9e69319`. Método análogo: **1 356/1 357** pares a menos de `1e-5°` por eje; máximo dentro del umbral `2.54e-7°`. `54_2280` difiere `2.91e-5°`; los productos/versiones no son idénticos. Se conserva el original.
+- Para tres puntos de cada rover (inicio, medio, fin), el extremo más cercano de algún segmento difirió menos de `1.1e-8°` en la norma angular local. Controles M20 `3_0`, `49_370`, `93_0`; MSL `2_0`, `75_2770`, `127_468`. Esto vincula la convención de las líneas con la de sus puntos, sin declarar una precisión geodésica.
+- Elevación `elev_geoid`: valor reportado en metros respecto al **areoide** en los SIS. Coincide exactamente con `z` de los puntos en ambos archivos. Los controles PDS dentro del umbral horizontal difieren hasta `0.0005 m` en M20 y `2.99 m` en MSL, por lo que no se igualan ambos productos. No se infiere altura ni altitud operativa a partir de vértices de línea.
+- Se lee `dist_total_m` solo para **Perseverance**: 708/708 valores concuerdan con `dist_km` dentro de `5 m`, correspondientes al redondeo a 0.01 km. Se etiqueta como **distancia reportada**, no como odometría validada. En **Curiosity**, 1 209/1 394 registros discrepan en más de `5 m` y el máximo observado es `16 271.69 m`; no se muestra ese total. Se preserva el campo crudo. No se interpretan `Length`, `length` ni otros campos de distancia de los tramos.
+- Cada línea se dibuja por separado: quedan 19 (M20) y 78 (MSL) transiciones adyacentes con extremos horizontalmente distintos en el orden del archivo. MSL contiene además un feature exactamente repetido; se conserva, no se acumula como distancia. Se mantienen observaciones con IDs distintos en coordenadas coincidentes.
+
+## Reproducción y límites
+
+```bash
+python3 -B scripts/rover_snapshots.py         # valida localmente; no usa la red
+python3 -B scripts/rover_snapshots.py --fetch # solo restaura si los cuatro hashes aún coinciden
+flutter test test/data/rover_assets_test.dart
+```
+
+El script permite únicamente los cuatro destinos exactos, rechaza redirecciones/archivos no JSON y comprueba hash, bytes, ID, ejes, conteos e histograma. Si el origen cambia, el comando falla antes de reemplazar las copias. Para actualizar, se debe validar una nueva instantánea y revisar el manifiesto. En la app: bundle local, SHA-256 de los bytes antes de interpretar JSON, convención y mapeos aceptados explícitos, errores tipados; un fallo rechaza la región en lugar de inventar datos. Los límites de tamaño y geometría se comprueban al leer/decodificar, no garantizan un máximo absoluto previo a la asignación. El hash acredita concordancia con el manifiesto empaquetado, no autenticidad si se sustituyen ambos.
+
+**Checkout limpio:** los cuatro originales se conservan localmente, pero quedan ignorados y fuera de los commits del traspaso. Ejecutar `--fetch` antes de las pruebas de assets y del build; luego la aplicación no usa la red. El CI público heredado no tiene esa preparación, y con datos presentes publicaría un APK que los incluye. Antes de abrir el PR público se necesita una decisión humana sobre redistribución y un flujo CI autorizado que trate tanto la preparación como la publicación de artefactos. No se modificó el workflow.
+
+**Crédito:** NASA/JPL-Caltech · MMGIS, capas de los mapas oficiales. Se revisaron la [guía NASA de uso de medios](https://www.nasa.gov/nasa-brand-center/images-and-media/), la [política abierta NASA SPD‑41a](https://science.nasa.gov/researchers/science-information-policy_faq/) y el [aviso JPL/Caltech de copyright](https://www.jpl.nasa.gov/caltechjpl-privacy-policies-and-important-notices). La política abierta no identifica una licencia inequívoca para estas cuatro salidas concretas de MMGIS. Se usan para validación educativa local con atribución; pedir confirmación aplicable antes de subir las copias/artefactos a un repositorio o release público. No se invoca CC0, no se incluyen emblemas y no se reclama respaldo institucional. Las referencias universitarias existentes se tratan por separado y no se modificaron.
