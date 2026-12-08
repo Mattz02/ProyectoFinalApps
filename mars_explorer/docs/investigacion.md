@@ -1,4 +1,50 @@
-# Geometría planetaria y mapa del Explorador — M03
+# Investigación aplicada — cartografía planetaria y evaluación de orquestación de agentes
+
+## Segunda técnica investigada: comparación controlada de flujos de agentes
+
+Además de la geometría planetaria, el proyecto investigó una práctica de
+ingeniería de software asistida por IA: **cómo medir, en lugar de suponer,
+si un flujo orquestado con especialistas supera a un agente único**. La
+técnica aplicada es un experimento pareado con holdout independiente y
+evaluación a ciegas; el protocolo, los intentos y los datos completos están
+en [agent_evaluation.md](agent_evaluation.md).
+
+- **Qué se aplicó:** una tarea de dominio pura y acotada (generar un
+  reporte de expedición determinista en memoria, AC19/F13) se entregó a
+  dos brazos desde la misma base `2d626df` y el mismo paquete público
+  con hash. El brazo A usó un solo modelo; el B, un orquestador con dos
+  especialistas de solo lectura. Las entregas se sellaron con
+  identificadores aleatorios y el supervisor las puntuó con 30 casos
+  privados antes de abrir el mapa de identidades.
+- **Resultados reales (evaluación del supervisor, 8 dic. 2026):**
+
+  | Métrica | A: un agente | B: orquestado |
+  |---|---|---|
+  | Holdout privado (primera ejecución y repetición) | 30/30 y 30/30 | 30/30 y 30/30 |
+  | Arquitectura / mantenibilidad (rúbrica cegada) | 4/4 y 4/4 | 4/4 y 4/4 |
+  | Defectos reproducibles | 0 | 0 |
+  | Tiempo de pared | **51 s** | **388 s** |
+
+- **Qué funcionó:** el holdout independiente y la evaluación a ciegas
+  evitaron que la preferencia por un flujo influyera en la puntuación.
+  Los canarios de permisos con fixtures sintéticos detectaron dos fallos
+  de infraestructura antes de la corrida válida.
+- **Qué no funcionó y qué haría distinto:** la hipótesis de mayor
+  corrección con orquestación **no se sostuvo** en esta tarea. Con un
+  techo del 100 %, el holdout no distingue calidad por encima del
+  umbral; una tarea más difícil o un holdout más exigente habrían dado
+  más información. Una sola corrida válida y combinaciones de modelos
+  distintas impiden atribuir la diferencia de tiempo solo a la
+  orquestación.
+- **Verificación:** [pruebas y hashes del sellado](agent_evaluation.md);
+  ningún caso del holdout se ejecutó en la máquina experimental.
+- **Errores del agente corregidos durante el experimento:** dos
+  configuraciones de permisos erróneas del lanzador (listar `/task` y
+  leer `SHA256SUMS`) que detuvieron dos intentos, y una edición del
+  script en plena ejecución del canario. Registro en la
+  [bitácora](bitacora_ia.md).
+
+## Geometría planetaria y mapa del Explorador — M03
 
 ## Extensión aplicada M07: presupuesto y comparación
 

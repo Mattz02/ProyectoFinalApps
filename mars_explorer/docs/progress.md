@@ -50,6 +50,19 @@
   procesos experimentales activos. Verificado por `opencode-go/glm-5.4`
   como Mission Control temporal, sin cambiar perfiles ni repetir pruebas
   de la app. `main` remoto sigue protegida en `2d626df`.
+- **M08 cerrado (8 dic. 2026):** el supervisor evaluó a ciegas las dos
+  entregas en un equipo separado y autorizó revelar el mapa. A =
+  `submission-6e74d46cb2b526db`, B = `submission-16a49a1e5cba5d06`.
+  Ambas: 30/30 y 30/30 en el holdout, arquitectura 4/4 y
+  mantenibilidad 4/4, sin defectos reproducibles. La hipótesis de mayor
+  corrección con orquestación **no se sostuvo** en esta tarea; A tardó
+  51 s y B 388 s. En esta máquina se volvieron a verificar los
+  manifiestos de ambas entregas y la identidad de los cinco archivos
+  base. El experimento no se repitió. Ninguna entrega se integra en la
+  aplicación. Limitaciones y consumo: [evaluación](agent_evaluation.md).
+- **Pendiente externo:** revisión independiente y CI del PR de M07,
+  modalidad y atribución con el docente, licencia y derechos de
+  redistribución, publicación autorizada de `v1.0`, grabación y defensa.
 
 ## Histórico — revisión correctiva M05/M06
 

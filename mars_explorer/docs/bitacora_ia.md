@@ -46,10 +46,18 @@
   `bash -n` y se comprobó el preflight completo antes de lanzar.
 - **Tercera corrida:** A (Sol) 51 s y B (Sol, Astra y MiniMax M4) 388 s,
   ambas con implementación y prueba pública, sin errores ni cuota en los
-  logs. Entregas anónimas selladas y verificadas; **la puntuación ciega
-  pendiente del supervisor** no se deduce de estos tiempos. Consumo por
+  logs. Entregas anónimas selladas y verificadas. Consumo por
   rol, rutas y hashes: [evaluación](agent_evaluation.md). No se integró
   ninguna solución experimental.
+- **Resultado del supervisor (8 dic. 2026):** evaluó a ciegas las dos
+  entregas en un equipo separado y después autorizó revelar el mapa.
+  A (`submission-6e74d46cb2b526db`) y B (`submission-16a49a1e5cba5d06`)
+  obtuvieron 30/30 en el holdout y en su repetición, 4/4 en
+  arquitectura y 4/4 en mantenibilidad. **La hipótesis de que la
+  orquestación mejora la corrección no se sostuvo** en esta tarea; el
+  agente único fue unas 7,61 veces más rápido. El agente verificó en la
+  máquina experimental los manifiestos de las entregas y la identidad de
+  los cinco archivos base; no ejecutó ni vio el holdout.
 - **Contexto posterior:** sin cambiar perfiles permanentes ni invocar
   modelos OpenAI agotados, `glm-5.4` verificó los hashes de las entregas
   selladas y de ambos APK, el estado limpio de la rama y la ausencia de

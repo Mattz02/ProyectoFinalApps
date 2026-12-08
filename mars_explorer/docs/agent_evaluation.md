@@ -1,8 +1,15 @@
-# Evaluación avanzada — protocolo para aprobación (no ejecutado)
+# Evaluación avanzada — orquestación de un agente frente a varios agentes
+
+> **Estado al 8 de diciembre de 2026: experimento ejecutado y evaluado.** Las
+> secciones 1 y 2 conservan el protocolo tal como se redactó antes de
+> ejecutar. La base `9e08ab73` que ahí se propone fue sustituida por
+> `2d626df`, aprobada por el supervisor. El resultado final está en
+> [Resultado de la evaluación independiente](#resultado-de-la-evaluación-independiente--8-dic-2026).
+> El segundo experimento (skill) no se ejecutó.
 
 Fuente: [plan SDD](../spec/plan.md), AGENTS.md §10.4 y `Proyecto_Final.pdf`, pp. 3 y 6. El caso histórico M03 no se propone para una repetición: su solución y sus pruebas ya son conocidas. El uso previo de especialistas y la invocación de `mars-data-testing` se conservan en [bitácora](bitacora_ia.md); no son resultados comparativos.
 
-## Experimento prioritario: orquestación
+## 1. Experimento prioritario: orquestación (protocolo)
 
 - **Pregunta:** ¿la revisión especializada mejora la corrección y la cobertura de casos límite en una tarea del producto bajo el mismo presupuesto?
 - **Hipótesis previa:** el brazo orquestado pasa más casos independientes o detecta más defectos reproducibles; puede tardar más. Un empate o un resultado peor se reporta.
@@ -12,11 +19,17 @@ Fuente: [plan SDD](../spec/plan.md), AGENTS.md §10.4 y `Proyecto_Final.pdf`, pp
 - **Evaluación ciega:** congelar antes de ejecutar aserciones de determinismo con reloj fijo, orden de puntos, unidad/radio, procedencia, entrada no válida y ausencia de I/O/identificadores no solicitados. Usar ambos outputs finales, sin corregir el holdout después de ver los resultados. Medir `pasadas/total`, defectos reproducibles por severidad, casos límite nuevos válidos, intervenciones humanas, duración y retrasos. Claridad, dependencia de capas y testabilidad con la misma rúbrica. Tokens/costo solo si el host los expone; si no, `N/D`.
 - **Salida:** desglose por brazo, SHA o hash del resultado, modelos efectivos, intervenciones, resultado sin editar y limitaciones. Ningún brazo se integra al producto por defecto.
 
-## Skill: segundo experimento, solo si queda tiempo
+## 2. Skill: segundo experimento, no ejecutado
+
+No quedó tiempo para un ensayo controlado de la skill. La invocación real
+de `mars-data-testing` durante el desarrollo de F10 está registrada en la
+bitácora, pero **no demuestra que la skill mejore el resultado**: no hubo
+brazo de control. El bloque avanzado del proyecto se sustenta en el
+experimento de orquestación de la sección anterior.
 
 Elegir una tarea geográfica sin solución previa ni contaminación, congelar un paquete mínimo común sin la skill ni referencias a su ubicación, iniciar dos sesiones nuevas del **mismo** modelo sin delegación, con hasta 15 min por brazo. Solo al brazo con skill se le concede acceso a la copia cuyo hash se congeló y se registra su invocación. El supervisor custodia oráculos analíticos independientes y el mismo holdout. Si no es posible impedir que el brazo control descubra la skill desde su contexto o sus raíces, no ejecutar ni reclamar control.
 
-**Checkpoint humano:** aprobar tarea/base y presupuesto, congelar el paquete y custodiar el holdout antes de lanzar ambos brazos. No se han ejecutado brazos, no hay métricas ni superioridad demostrada.
+**Checkpoint humano:** aprobar tarea/base y presupuesto, congelar el paquete y custodiar el holdout antes de lanzar ambos brazos. (Registros históricos previos a la ejecución; ver las secciones posteriores.)
 
 **Actualización tras el merge del PR #3:** también se puede congelar `2d626dfff0c9f18385915e12c26946faec9ea3c0`, cuya implementación integrada de M06 es reproducible y no contiene F13. El supervisor debe escoger y registrar **una sola base** antes de preparar ambos paquetes; no usar un brazo por SHA. Propuesta operativa: dos directorios privados persistentes e independientes que contengan exclusivamente el paquete aprobado, sin montajes cruzados; holdout bajo control del supervisor, fuera de ambas raíces. No se crearon ni se ejecutaron brazos.
 
@@ -283,10 +296,103 @@ Los logs y el manifiesto de evidencia `M08-rerun-02-evidence.sha256`
 permanecen en la máquina experimental. Su SHA-256 es
 `b544581258ea96403250121cfb5c8b1da339d725da85853726c062633aa88223`.
 
-**Pendiente de resultados ciegos.** No hay conclusión sobre corrección
+**En el momento del sellado no había conclusión** sobre corrección
 relativa, defectos ni mantenibilidad. La concurrencia, los diferentes
 modelos y las dos ejecuciones previas incompletas limitan la atribución;
-sus tiempos y consumos no se mezclan con esta corrida.
+sus tiempos y consumos no se mezclan con esta corrida. Los resultados
+comunicados por el supervisor se registran en la sección siguiente.
+
+## Resultado de la evaluación independiente — 8 dic. 2026
+
+El supervisor evaluó las dos entregas anónimas en un equipo CachyOS
+separado, con el holdout privado congelado de 30 casos, el mismo SDK de
+Dart, montajes de solo lectura y un espacio de nombres de red aislado
+con Bubblewrap. Repitió la evaluación en procesos separados y asignó
+arquitectura y mantenibilidad con la rúbrica congelada **antes** de
+abrir el mapa de identidades, con asistencia de ChatGPT y supervisión
+humana. Esta sección transcribe los resultados recibidos; el agente no
+ejecutó el holdout ni volvió a puntuar.
+
+**Mapa revelado tras la autorización del supervisor:**
+`submission-6e74d46cb2b526db` = brazo A (un solo agente);
+`submission-16a49a1e5cba5d06` = brazo B (orquestado).
+
+| Métrica | A: un agente (`openai/gpt-6.2-sol`) | B: orquestado (Sol + Astra + MiniMax M4) |
+|---|---|---|
+| Holdout privado, primera ejecución | 30/30 | 30/30 |
+| Holdout privado, repetición | 30/30 | 30/30 |
+| Cumplimiento de contrato | 22/22 | 22/22 |
+| Corrección científica | 6/6 | 6/6 |
+| Serialización determinista | 2/2 | 2/2 |
+| Casos fallidos o no ejecutados | 0 y 0 | 0 y 0 |
+| Código de salida | 0 en ambas ejecuciones | 0 en ambas ejecuciones |
+| Arquitectura (rúbrica subjetiva) | 4/4 | 4/4 |
+| Mantenibilidad (rúbrica subjetiva) | 4/4 | 4/4 |
+| Defectos de corrección reproducibles | 0 | 0 |
+| Tiempo de pared de la corrida válida, incluido el wrapper | **51 s** | **388 s** |
+| Tokens del primario: entrada / salida / razonamiento / caché leída | 7623 / 2095 / 59 / 10496 | 34623 / 4128 / 13745 / 192000 |
+| Tokens de especialistas: entrada / salida / razonamiento / caché leída | no aplica | Astra 10341 / 696 / 0 / 12800; MiniMax 3988 / 7593 / 18043 / 8300 |
+| Intervenciones humanas dentro de los brazos | 0 | 0 |
+| Incidencias de cuota o permisos en la corrida válida | 0 | 0 |
+
+B tardó 388 ÷ 51 ≈ **7,61 veces** más que A; el tiempo observado de A
+fue un **86,86 % menor**. Los porcentajes de holdout y las puntuaciones
+de rúbrica se mantienen como medidas separadas.
+
+**Revisión de código del supervisor:** ambas implementaciones exponen la
+API pública exigida, usan Dart puro y los imports de dominio permitidos,
+reutilizan `CalculateRouteDistance` y la constante del radio de Marte, y
+no contienen E/S prohibida. La entrega de B emite errores de validación
+de procedencia más específicos; la de A itera directamente sobre las
+entradas ordenadas del mapa. Ninguna diferencia justificó una deducción
+según la rúbrica congelada.
+
+**Verificación de integridad en esta máquina (8 dic. 2026):** tras la
+autorización, se extrajeron de nuevo los dos archivos sellados a un
+directorio temporal y se comprobaron `SHA256SUMS` y
+`SUBMISSION.SHA256SUMS` en ambos. El manifiesto `SHA256SUMS` de cada
+entrega es idéntico al del paquete público congelado, por lo que los
+cinco archivos Dart base y `TASK.md` llegaron sin cambios. El archivo del
+paquete y el manifiesto de evidencia también verificaron sus hashes.
+
+### Conclusión
+
+**La hipótesis no quedó respaldada.** En esta tarea acotada, la
+orquestación no mejoró la corrección observada: ambos brazos obtuvieron
+el mismo resultado en los 30 casos independientes y en las escalas de
+arquitectura y mantenibilidad, y el agente único terminó aproximadamente
+7,61 veces antes. El resultado se limita a una tarea pequeña, bien
+especificada y de dominio puro, ejecutada una sola vez de forma válida.
+**No se generaliza a otras tareas de ingeniería de software.**
+
+### Limitaciones metodológicas
+
+- Una sola tarea experimental acotada y una sola corrida pareada válida.
+- Efecto techo posible: ambas entregas alcanzaron el 100 % del holdout,
+  que no permite distinguir calidad por encima de ese umbral.
+- Los brazos usaron combinaciones de modelos distintas: A, un solo Sol;
+  B, Sol como orquestador con Astra y MiniMax M4. El diseño compara
+  flujos, no un efecto causal puro de orquestar.
+- Consumo de cómputo distinto y costo de coordinación en B: dos
+  especialistas en serie antes de la primera edición.
+- Dos intentos pareados previos incompletos o abortados por permisos de
+  la infraestructura del agente. Se conservan aparte y no se combinan
+  con la corrida válida.
+- La red se restringió a nivel de herramientas y montajes, no con egreso
+  a proveedores verificado a nivel de sistema operativo.
+- El holdout se preparó de forma independiente con asistencia de Codex.
+- La revisión de código y las puntuaciones subjetivas se hicieron con
+  asistencia de ChatGPT y supervisión humana.
+- Los contadores de tokens son los que OpenCode reportó; el costo
+  facturado no es observable. `cost: 0` en los registros no es una
+  factura. El consumo de los especialistas proviene de exportaciones
+  saneadas posteriores a la corrida.
+- El agente que operó como Mission Control al cierre usó un modelo Go
+  distinto del previsto; no modificó perfiles ni repitió el experimento.
+
+Las pruebas, fixtures y resultados esperados del holdout permanecen
+privados y no se publican ni se solicitan. Ninguna de las dos
+implementaciones se integró en la aplicación.
 
 ### Procedimiento de sellado para futuras corridas
 

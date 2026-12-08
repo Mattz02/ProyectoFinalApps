@@ -7,7 +7,10 @@
 - **Alcance:** F10/AC15–AC16 (simular y comparar expediciones de la misma
   región), AC04 (regresión de selección cartográfica) e integridad de
   instantáneas. El mapa base sigue siendo la retícula; no se incluye F13
-  experimental.
+  experimental. También incluye las herramientas y el informe del
+  experimento de agentes: los scripts `scripts/m08_*` documentan cómo se
+  ejecutó y evaluaron los brazos; ninguna solución experimental está en
+  `lib/`.
 - **Evidencia local:** 185/185 host, incluyendo 13/13 de arquitectura;
   15/15 SQLite Android. LCOV 2353/2675 global (88,0 %) y 244/258
   dominio (94,6 %). [APK y verificación offline](../evidencias/M09-release-local.md);
