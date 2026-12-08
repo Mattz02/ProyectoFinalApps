@@ -40,6 +40,16 @@
   CI del nuevo SHA, derechos/licencia, validación física y
   grabación de presentación según [guion](../evidencias/M09-checklist-defensa.md).
   No publicar, aprobar ni fusionar automáticamente.
+- **Checkpoint 8 dic. 00:26 UTC (7 dic. 19:26 Ecuador):** rama
+  `feat/m07-mission-budget`, head `20738c0`, árbol limpio, 12 commits por
+  delante de `origin/main` (`2d626df`); sin PR M07. El código de la app
+  sigue idéntico al del APK verificado. La última corrida M08 terminó
+  antes de agotarse la cuota de OpenAI: A 51 s y B 388 s, exit 0, sin
+  eventos de cuota o error en los logs; las entregas selladas y su
+  manifiesto de evidencia volvieron a verificar sus hashes. No hay
+  procesos experimentales activos. Verificado por `opencode-go/glm-5.4`
+  como Mission Control temporal, sin cambiar perfiles ni repetir pruebas
+  de la app. `main` remoto sigue protegida en `2d626df`.
 
 ## Histórico — revisión correctiva M05/M06
 

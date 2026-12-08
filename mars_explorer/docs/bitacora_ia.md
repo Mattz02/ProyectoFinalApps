@@ -29,6 +29,33 @@
   en este worktree. Se comprobaron los modelos Go y se invocaron explícitamente
   esos especialistas; no se usó Gemini. Falta aprobación humana del código y
   CI del nuevo SHA. No confundir esta bitácora con el ensayo controlado.
+- **Ensayo M08 (7–8 dic. UTC), con OpenAI y luego con `opencode-go/glm-5.4`
+  como Mission Control tras agotarse la cuota de OpenAI:** el supervisor
+  aprobó protocolo, aislamiento a nivel de herramientas y tres repeticiones
+  pareadas; ninguna se lanzó sin su autorización. **Error real de
+  infraestructura del agente:** la primera política denegó listar la raíz
+  `/task` (8 s y 9 s) y la segunda denegó al QA de B leer el manifiesto
+  público `SHA256SUMS` (A 73 s, B 188 s sin editar). Detección: eventos
+  reales de herramienta y regla de parada del contrato, no opinión del
+  modelo. Corrección: permisos exactos y preflight con fixtures sintéticos
+  para los cuatro roles antes de la tercera corrida; los fallos se
+  conservan por separado. **Otro error del agente:** ejecuté un comando de
+  lectura de directorio con `-F` en un punto de montaje dentro del
+  lanzador; el script lo amplió mientras el canario B todavía corría y
+  terminó con error de sintaxis. Se conservó el log, se verificó con
+  `bash -n` y se comprobó el preflight completo antes de lanzar.
+- **Tercera corrida:** A (Sol) 51 s y B (Sol, Astra y MiniMax M4) 388 s,
+  ambas con implementación y prueba pública, sin errores ni cuota en los
+  logs. Entregas anónimas selladas y verificadas; **la puntuación ciega
+  pendiente del supervisor** no se deduce de estos tiempos. Consumo por
+  rol, rutas y hashes: [evaluación](agent_evaluation.md). No se integró
+  ninguna solución experimental.
+- **Contexto posterior:** sin cambiar perfiles permanentes ni invocar
+  modelos OpenAI agotados, `glm-5.4` verificó los hashes de las entregas
+  selladas y de ambos APK, el estado limpio de la rama y la ausencia de
+  procesos experimentales; actualizó documentación de entrega. No repetió
+  pruebas de la app porque `lib/`, `test/`, Android, assets y lockfile son
+  idénticos al commit del APK verificado.
 
 ## M05/M06 — revisión correctiva, 2026-12-07 UTC
 
