@@ -3,13 +3,15 @@
 Proyecto de Programación Asistida de Aplicaciones · Universidad San Francisco de Quito (USFQ).
 Inspirado en el challenge 8 de NASA Space Apps: *Interplanetary Survival Guide: Martian Map*.
 
+**Entrega académica:** [README académico](docs/README_ACADEMICO.md), [guía de ejecución y demo](docs/GUIA_EJECUCION_DEMO.md) y [auditoría frente a las instrucciones del curso](docs/AUDITORIA_ENTREGA.md).
+
 Mars Explorer permite explorar los recorridos históricos de Perseverance (Jezero) y Curiosity (Gale / Mount Sharp) y planificar, guardar y comparar expediciones hipotéticas sin conexión a Internet.
 
 **Plataforma de entrega:** Android. Se puede desarrollar desde macOS o Linux. La compilación de escritorio Linux se ha verificado en el ciclo M04; el escritorio nativo de macOS y la persistencia de escritorio no se consideran requisitos de entrega.
 
 ## 1. Estado del proyecto y alcance
 
-| Hito | Estado del candidato local (`feat/m07-mission-budget`) |
+| Hito | Estado de la aplicación integrada |
 |---|---|
 | M00 | Especificación, arquitectura y planificación aprobadas. |
 | M01 | Fundamentos, pruebas de arquitectura y CI integrado. |
@@ -17,7 +19,7 @@ Mars Explorer permite explorar los recorridos históricos de Perseverance (Jezer
 | M03 | Haversine, proyección local reversible y mapa interactivo. |
 | M04 | Explorador de ambos rovers, selección y detalles de puntos, créditos y estados de error. Aprobado localmente por el supervisor. |
 | M05–M06 | Editor y CRUD SQLite integrados por [PR #3](https://github.com/Mattz02/ProyectoFinalApps/pull/3) en `2d626df`. |
-| M07 | Simulación F10 en el editor y comparación de dos rutas guardadas distintas de la misma región. Candidato local, pendiente de revisión y CI. |
+| M07 | Simulación F10 y comparación de rutas de una misma región. [PR #4](https://github.com/Mattz02/ProyectoFinalApps/pull/4) integrado en `dce6c82`; [CI del merge](https://github.com/Mattz02/ProyectoFinalApps/actions/runs/47969451938) verde. |
 | M08–M09 | Verificaciones y defensa. El [experimento de orquestación](docs/agent_evaluation.md) fue evaluado a ciegas por un supervisor independiente: ambas entregas obtuvieron 30/30; el agente único tardó 51 s y el flujo orquestado 388 s. No se publicó nada. |
 
 Consultar [el registro de progreso](docs/progress.md), [el roadmap](docs/roadmap.md) y los PRs para conocer el estado vigente. Los resultados de CI del ciclo M02–M04 deben comprobarse en el PR correspondiente; no se presume que estén aprobados por la existencia de commits locales.
